@@ -96,7 +96,7 @@ One entry per decision, added in the step it was made.
 - Chose: C. If a free BrowserStack account can't share the app with the reviewer, we fall back to B.
 - Why: the reviewer suggested BrowserStack, and an interactive app shows more than a video. The APK is a real app, without the Expo Go dev tool around it.
 - Trade-off: a release build to produce (local Gradle with Android Studio's bundled JDK, or EAS in the cloud, decided in slice 9), and the API URL is baked into the APK at build time.
-- Update (slice 9): went with B, a release APK on a GitHub Release plus a video recorded from it. The assignment accepts "BrowserStack or a short video", and BrowserStack's App Live sessions belong to the uploader's account, so a reviewer can't simply open a link. The APK is built locally (`expo prebuild` + Gradle, Android Studio's bundled JDK, default debug signing), with no extra account.
+- Update (slice 9): went with B, a release APK on a GitHub Release plus a video recorded from it. The assignment accepts "BrowserStack or a short video", and BrowserStack's App Live sessions belong to the uploader's account, so a reviewer can't simply open a link. The APK is built locally (`expo prebuild` + Gradle with `-PreactNativeArchitectures=arm64-v8a`, Android Studio's bundled JDK, default debug signing), with no extra account. Building for arm64 only cut the APK from 82.7 MB (native code for four CPU types) to 26.5 MB; practically all current phones, and Apple Silicon emulators, are arm64.
 
 ## 14. One request per symbol, cached briefly at the CDN
 - Context: every client shares one Finnhub key (60 calls per minute), and each row needs its own loading and error state.

@@ -3,7 +3,8 @@
 Real-time US stock prices on the web and on Android, from one Expo codebase.
 
 - Web: https://stock-watchlist-theta-sand.vercel.app
-- Android: TBD (BrowserStack link, video, APK)
+- Android demo video: [stock-watchlist-android-demo.mp4](https://github.com/EladMaderer/stock-watchlist/releases/download/v1.0.0/stock-watchlist-android-demo.mp4) (75 s, recorded during market hours)
+- Android APK: [stock-watchlist.apk](https://github.com/EladMaderer/stock-watchlist/releases/download/v1.0.0/stock-watchlist.apk) (arm64, from the [v1.0.0 release](https://github.com/EladMaderer/stock-watchlist/releases/tag/v1.0.0))
 
 ## How to run
 
@@ -39,7 +40,7 @@ Vercel deploys the web app and `api/` on every push to `main`, with the two Alpa
 | Add and remove securities | Done |
 | UX adapted to each platform | Done |
 | Git repo, web link, README | Done |
-| Android demo | In progress |
+| Android demo (video + APK) | Done |
 | My addition: offline first | Done |
 
 ## Tech choices
