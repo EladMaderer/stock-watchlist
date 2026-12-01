@@ -1,6 +1,13 @@
 import { UseQueryResult } from '@tanstack/react-query';
 
-import { AddSymbolError, FinnhubQuoteKind, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
+import {
+  AddSymbolError,
+  ConnectionStatus,
+  EmptyReason,
+  FinnhubQuoteKind,
+  QuoteErrorReason,
+  QuoteStatus,
+} from '../constants/Enums';
 
 export type Quote = {
   symbol: string;
@@ -49,4 +56,26 @@ export type AddSymbolForm = {
   isChecking: boolean;
   error: AddFailure | null;
   clearError: () => void;
+};
+
+export type StockRowProps = {
+  symbol: string;
+  state: QuoteState;
+  now: number;
+  onRemove: (symbol: string) => void;
+};
+
+export type AddSymbolFormProps = {
+  form: AddSymbolForm;
+  isOffline: boolean;
+};
+
+export type ConnectionBannerProps = {
+  status: ConnectionStatus;
+  lastUpdatedAt: number | null;
+  now: number;
+};
+
+export type EmptyStateProps = {
+  reason: EmptyReason;
 };

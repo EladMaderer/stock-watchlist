@@ -43,6 +43,7 @@
     "preset": "jest-expo",
     "setupFiles": [
       "./jest.setup.ts"
-    ]
+    ],
+    "globalSetup": "./jest.global-setup.ts"
   }
 }

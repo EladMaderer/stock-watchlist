@@ -162,3 +162,10 @@ One entry per decision, added in the step it was made.
 - Chose: A. Remove still works offline, since it is local.
 - Why: the smallest correct behavior. Only verified symbols ever reach the list, and offline first stays in scope.
 - Trade-off: the user can't add while offline. B would need a third row state (pending, unverified), a persisted queue, and a delayed "that symbol wasn't real" message, for a rare case.
+
+## 24. StyleSheet with a small theme file
+- Context: the reviewer asked for no complex design; the app needs consistent colors, spacing and type on Android and web.
+- Options: A) React Native `StyleSheet` with tokens in a theme file  B) a styling library such as NativeWind (Tailwind classes)
+- Chose: A
+- Why: no dependency and no build configuration, identical on both platforms, and tokens keep every component consistent.
+- Trade-off: more verbose styles than utility classes, and no theming system (dark mode is out of scope anyway).

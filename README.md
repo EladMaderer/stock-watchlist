@@ -12,7 +12,7 @@ Status: Done, In progress, Not started.
 | # | Requirement | Where in code | How verified | Status |
 |---|---|---|---|---|
 | F1 | At least 5 securities in the list | `DEFAULT_SYMBOLS` in `src/constants/Constants.ts` | Screen test renders at least 5 rows; live link | In progress |
-| F2 | Symbol, last price and % change on each row | `formatPrice`, `formatPercent`, `getPriceDirection` in `src/logic/format.ts` | Format table tests (rounding, sign, arrow, flat); `StockRow` test, screen test; live link | In progress |
+| F2 | Symbol, last price and % change on each row | `formatPrice`, `formatPercent`, `getPriceDirection` in `src/logic/format.ts`; `StockRow` | Format table tests (rounding, sign, arrow, flat); `StockRow` test, screen test; live link | In progress |
 | F3 | Data from a free external API | `api/quote.ts` (Vercel function, Finnhub), `src/api/fetchQuote.ts` | Function tests (validation, every status, key in header, CDN header, CORS); client tests (timeout, cancel, every reason); live: 6 defaults 200, unknown 404, not on free plan 403, CDN MISS then HIT | In progress |
 | F4 | Prices update automatically | `quoteQueryOptions` (10 s `refetchInterval`), `useQuotes`, `setupQueryManagers` (pauses in background) in `src/api/`, `src/hooks/` | `useQuotes` tests (per-symbol fetch, refresh keeps last price); video in market hours | In progress |
 | F5 | Add and remove securities | `addSymbol`, `removeSymbol`, `normalizeSymbol` in `src/logic/utils.ts`; `useWatchlist`, `useAddSymbol` in `src/hooks/` | Rule tables (invalid, duplicate, full list, immutability); hook tests (saved list, corrupt storage, API check before add, double submit); screen test (add, remove); persistence test; video | In progress |
@@ -23,7 +23,7 @@ Status: Done, In progress, Not started.
 | D4 | README: run, tech choices, architecture | this file | Final audit, section by section | In progress |
 | G1 | The way of thinking | `DECISIONS.md`, edge cases below | Final audit | In progress |
 | G2 | Technology choices | `DECISIONS.md`, tech choices below | Final audit | In progress |
-| G3 | How the data is shown | TBD | Component tests for loading, error, empty, offline and stale states | Not started |
+| G3 | How the data is shown | `src/components/` (`StockRow`, `ConnectionBanner`, `AddSymbolForm`, `EmptyState`), `src/constants/Theme.ts` | Component tests: sign + arrow + color, words for screen readers, stale tag, loading, every error message, offline vs delayed banners, empty states; WCAG AA contrast checked for every text color | In progress |
 | L1 | No complex graphic design | TBD | Final audit | Not started |
 | L2 | Nothing beyond the requirements | Next steps below | Final audit against the out-of-scope list | Not started |
 | O1 | Offline first (my addition) | `persistOptions` and `setupQueryManagers` in `src/api/queryClient.ts`; `useConnectionStatus`, `toQuoteState` (stale rows) | Stale and connection tables; `useConnectionStatus` test; screen test (offline banner); airplane mode in the video | In progress |

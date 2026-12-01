@@ -169,8 +169,8 @@ Platform files (`StockRow.native.tsx` / `StockRow.web.tsx`) only where the UX re
 4. Hooks: watchlist persistence, quote polling, connectivity and snapshot.
 5. Components.
 6. The screen and the `App.tsx` wiring.
-7. Platform-specific UX: swipe and pull to refresh on Android, delete button on web.
-8. README, `DECISIONS.md` review, final checks.
+7. Platform-specific UX: swipe and pull to refresh on Android, delete button on web. Android back button: on the main screen ask to confirm exit (BackHandler + dialog); Back must never change data (e.g. undo an add).
+8. README, `DECISIONS.md` review, final checks. Also an interview-ready write-up: the architecture and data flow, every decision and library with its trade-off, and a full edge-case catalog (duplicates, invalid input, every error state, offline, slow network, double tap, corrupt storage...) with how each is handled and tested, and what is deliberately not handled.
 9. Deliver: repo, Vercel link, Android video.
 
 ### Data fetching

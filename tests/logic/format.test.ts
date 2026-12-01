@@ -1,5 +1,5 @@
 import { PriceDirection } from '../../src/constants/Enums';
-import { formatPercent, formatPrice, getPriceDirection } from '../../src/logic/format';
+import { describeChange, formatAsOf, formatPercent, formatPrice, getPriceDirection } from '../../src/logic/format';
 
 describe('formatPrice', () => {
   it.each([
@@ -41,5 +41,29 @@ describe('formatPercent', () => {
     [12.3456, '▲ +12.35%'],
   ])('%p -> %p', (changePercent, expected) => {
     expect(formatPercent(changePercent)).toBe(expected);
+  });
+});
+
+describe('describeChange', () => {
+  it.each([
+    [1.2662, 'up 1.27%'],
+    [-1.1464, 'down 1.15%'],
+    [0, 'unchanged'],
+    [0.004, 'unchanged'],
+  ])('%p -> %p', (changePercent, expected) => {
+    expect(describeChange(changePercent)).toBe(expected);
+  });
+});
+
+describe('formatAsOf (tests run in UTC)', () => {
+  const now = Date.UTC(2026, 11, 1, 15, 0);
+
+  it.each([
+    ['earlier today', Date.UTC(2026, 11, 1, 9, 5), '09:05'],
+    ['midnight today', Date.UTC(2026, 11, 1, 0, 0), '00:00'],
+    ['yesterday, so the date is shown', Date.UTC(2026, 10, 30, 21, 0), 'Nov 30, 21:00'],
+    ['last Friday close, seen on Sunday', Date.UTC(2026, 10, 27, 21, 0), 'Nov 27, 21:00'],
+  ])('%s', (_label, time, expected) => {
+    expect(formatAsOf(time, now)).toBe(expected);
   });
 });

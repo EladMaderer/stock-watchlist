@@ -50,3 +50,8 @@ export enum PriceDirection {
   Down = 'down',
   Flat = 'flat',
 }
+
+export enum EmptyReason {
+  NoSymbols = 'noSymbols',
+  OfflineNoData = 'offlineNoData',
+}
