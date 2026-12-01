@@ -78,3 +78,10 @@ One entry per decision, added in the step it was made.
 - Chose: A
 - Why: the live link always matches `main`, with no manual step to forget.
 - Trade-off: a broken push goes live. We push only after typecheck, lint and tests pass.
+
+## 12. Lint enforces the project rules, not only Expo's defaults
+- Context: `eslint-config-expo` leaves `any`, non-null `!` and `console.log` unchecked, and reports unused vars and missing hook dependencies only as warnings, which don't fail `npm run lint`.
+- Options: A) Expo's defaults  B) add a block that makes those five rules errors
+- Chose: B. `console.warn` and `console.error` stay allowed for server logs. The lint script runs `expo lint .`, because by default `expo lint` only checks `src/`, `app/` and `components/` and would skip `App.tsx` and `api/`.
+- Why: written rules become checked rules, so "lint passes" means the project rules hold.
+- Trade-off: about 10 lines of config we own, and any exception has to be explicit in the code. The config file stays `.js`: a `.ts` ESLint config would need one more dependency (`jiti`) just to load it.
