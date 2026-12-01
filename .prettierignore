@@ -1,0 +1,5 @@
+android/
+dist/
+*.md
+package-lock.json
+.claude/

@@ -16,9 +16,7 @@ export const ConnectionBanner = ({ status, lastUpdatedAt, now }: ConnectionBanne
   const backgroundColor = isOffline ? Theme.colors.warningTint : Theme.colors.infoTint;
 
   const offlineMessage =
-    lastUpdatedAt === null
-      ? Strings.banner.offline
-      : Strings.banner.offlineWithTime(formatAsOf(lastUpdatedAt, now));
+    lastUpdatedAt === null ? Strings.banner.offline : Strings.banner.offlineWithTime(formatAsOf(lastUpdatedAt, now));
 
   return (
     <View

@@ -15,7 +15,7 @@ describe('StockRow', () => {
     await renderRow({ status: QuoteStatus.Success, quote, isStale: false });
 
     expect(screen.getByText('AAPL')).toBeOnTheScreen();
-    expect(screen.getByText('1,234.50')).toBeOnTheScreen();
+    expect(screen.getByText('$1,234.50')).toBeOnTheScreen();
     expect(screen.getByText('▲ +1.27%')).toBeOnTheScreen();
     expect(screen.getByText('as of 14:30:00')).toBeOnTheScreen();
     expect(screen.queryByText('Stale')).not.toBeOnTheScreen();
@@ -31,7 +31,7 @@ describe('StockRow', () => {
     await renderRow({ status: QuoteStatus.Success, quote, isStale: true });
 
     expect(screen.getByText('Stale')).toBeOnTheScreen();
-    expect(screen.getByText('1,234.50')).toBeOnTheScreen();
+    expect(screen.getByText('$1,234.50')).toBeOnTheScreen();
   });
 
   it('shows a loading placeholder', async () => {

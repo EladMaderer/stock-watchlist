@@ -1,16 +1,18 @@
 # Stock Watchlist: how we work
 
+> This was my starting brief and working rules for the AI pair programmer, written before the build. The current state of every decision is in [DECISIONS.md](DECISIONS.md).
+
 This is the project file. Where it differs from my global CLAUDE.md, this file wins.
 
-## Why this project exists
+## Context
 
-- It is a home assignment for a Senior Frontend role at Colmex, a securities trading company. Colmex is building a trading UI for mobile and web from scratch, with a team of 4-5.
-- The reviewer (VP R&D) grades three things: how I think, my technology choices, and how the data is shown to the user. Not the number of features. His words: no complex design, nothing beyond the requirements.
-- I will be interviewed on this code, so I must be able to explain and defend every line and every choice. AI use is allowed, and the README says how I used it.
-- Time: one working day. Lean beats clever.
+- A stock watchlist for web and Android from one codebase: the first screen of a trading UI.
+- What matters: clear thinking, sound technology choices, and how the data is shown to the user. Not the number of features: no complex design, nothing beyond the requirements.
+- I must be able to explain and defend every line and every choice. The README says how AI was used.
+- Lean beats clever.
 - Your role: my pair. I lead and decide. You propose, explain the trade-offs, and type.
 
-## The assignment
+## Requirements
 
 Build an app that lets a user follow security prices, on **web (browser)** and **Android**.
 
@@ -41,7 +43,7 @@ Out of scope: charts, login, search autocomplete, extra screens, dark mode, tran
 - **After each step:**
   - 2-3 sentences on what changed and why, then how to check it.
   - Run typecheck, lint and tests and show the output.
-  - One line starting with **"Interview question:"**: the question a reviewer is likely to ask about this step, with a one-sentence answer.
+  - One line starting with **"Review question:"**: the question a code reviewer is likely to ask about this step, with a one-sentence answer.
 - **Teach as you go.** The first time you use something I may not know (for example React Query's `onlineManager` or `focusManager`, NetInfo, a Vercel function, jest-expo), explain in 2-3 sentences what it is and why we need it here.
 - **Log every decision** in `DECISIONS.md` (format at the bottom), in the same step it is made.
 - **"fast":** if I say "fast", don't wait for my OK between slices. Still one slice at a time, still report and run the checks.
@@ -63,7 +65,7 @@ Out of scope: charts, login, search autocomplete, extra screens, dark mode, tran
 Log each of these in `DECISIONS.md` in the first step, with the why and the trade-off.
 
 1. **Expo (React Native, TypeScript) with react-native-web: one codebase for Android and web.**
-   - Why: a small team building mobile and web from one codebase, which is the reviewer's own situation. The UX can still differ per platform through `.native.tsx` / `.web.tsx` files, only where it should.
+   - Why: a small team building mobile and web from one codebase. The UX can still differ per platform through `.native.tsx` / `.web.tsx` files, only where it should.
    - Trade-off: the web output renders `div`s instead of semantic HTML, some web behavior needs extra work, and heavy native libraries may not support web. The alternative was a monorepo with a shared TypeScript package plus a React web app and an Expo app: two fully native UIs, but every screen built twice.
    - **The README explains this decision in its own paragraph.**
 2. **API: Alpaca market data, free plan, IEX feed.** The snapshot endpoint gives the latest real-time IEX trade and the previous close (percent change is computed). 200 calls per minute. Replaced Finnhub, whose free quote refreshed only every ~22 s (see DECISIONS.md). Check the current limits in their docs.
@@ -80,14 +82,7 @@ Log each of these in `DECISIONS.md` in the first step, with the why and the trad
 
 ## Open decisions
 
-Present options, recommend, and wait. Don't decide these alone.
-
-- **Price snapshot for offline:** TanStack Query's persister (2 small official packages, standard) vs our own snapshot saved to AsyncStorage after each successful fetch (no dependency, more code we own).
-- **Network status:** `@react-native-community/netinfo` wired to React Query's `onlineManager` (one dependency, same on Android and web) vs no library (`navigator.onLine` on web, network errors on Android, which is inconsistent).
-- **Fetch shape:** one query per symbol with `useQueries` (each row has its own loading and error) vs one batch endpoint `/api/quotes?symbols=...` (one request per poll, the function fans out). Also whether the function sets a short CDN cache to save API calls.
-- **Add while offline:** disable it (we can't validate the symbol) vs queue it.
-- **Styling:** `StyleSheet` with a `theme.ts` token file vs a styling library.
-- **Poll interval and max list size,** with the rate-limit math written in `DECISIONS.md`.
+All resolved during the build; the outcomes are in [DECISIONS.md](DECISIONS.md).
 
 ## Offline first
 
@@ -143,12 +138,11 @@ api/
   quote.ts          Vercel function: validates the symbol, calls Alpaca with the server keys
 src/
   types/            types.ts: the data shapes, written first
-  constants/        Constants.ts, Strings.ts, Enums.ts, Api.ts (URLs, headers, params)
-  theme.ts          colors, spacing, font sizes
+  constants/        Constants.ts, Strings.ts, Enums.ts, Api.ts (URLs, headers, params), Theme.ts (colors, spacing, font sizes)
   api/              client calls to our proxy: res.ok, timeout, validate the response
-  logic/            pure functions: parseQuote, normalizeSymbol, addSymbol, removeSymbol, formatPrice, formatPercent, isStale
+  logic/            pure functions: parsing, watchlist rules, formatting, market hours, row states
   hooks/            useWatchlist, useQuotes, connectivity and snapshot wiring
-  components/       StockRow, AddSymbolForm, OfflineBanner, EmptyState
+  components/       StockRow (+ .android), StockRowContent, AddSymbolForm, ConnectionBanner, MarketPill, EmptyState
   screens/          WatchlistScreen: wires the screen together
 tests/              mirrors src/ (and api/)
 App.tsx             providers + WatchlistScreen
@@ -158,7 +152,7 @@ README.md
 
 Root `api/` is server code that runs on Vercel. `src/api/` is client code. The function may import pure functions from `src/logic/`. If that complicates the Vercel build, duplicate the few lines and log why.
 
-Platform files (`StockRow.native.tsx` / `StockRow.web.tsx`) only where the UX really differs: for example swipe to delete on Android and a delete button on web. Everything else is shared.
+Platform files only where the UX really differs: `StockRow.android.tsx` (swipe to delete) next to `StockRow.tsx` (a delete button, used on web). Everything else is shared.
 
 **Slice order** (I may change it):
 
@@ -170,7 +164,7 @@ Platform files (`StockRow.native.tsx` / `StockRow.web.tsx`) only where the UX re
 5. Components.
 6. The screen and the `App.tsx` wiring.
 7. Platform-specific UX: swipe and pull to refresh on Android, delete button on web. Android back button: on the main screen ask to confirm exit (BackHandler + dialog); Back must never change data (e.g. undo an add).
-8. README, `DECISIONS.md` review, final checks. Also an interview-ready write-up: the architecture and data flow, every decision and library with its trade-off, and a full edge-case catalog (duplicates, invalid input, every error state, offline, slow network, double tap, corrupt storage...) with how each is handled and tested, and what is deliberately not handled.
+8. README, `DECISIONS.md` review, final checks. Also a write-up: the architecture and data flow, every decision and library with its trade-off, and a full edge-case catalog (duplicates, invalid input, every error state, offline, slow network, double tap, corrupt storage...) with how each is handled and tested, and what is deliberately not handled.
 9. Deliver: repo, Vercel link, Android video.
 
 ### Data fetching
@@ -197,7 +191,7 @@ Platform files (`StockRow.native.tsx` / `StockRow.web.tsx`) only where the UX re
 
 ### Styling
 
-- `StyleSheet` with tokens from `theme.ts`, unless we decide otherwise. No raw colors or spacing in components. Inline styles only for values computed at runtime.
+- `StyleSheet` with tokens from `src/constants/Theme.ts`. No raw colors or spacing in components. Inline styles only for values computed at runtime.
 - Prices right-aligned with `fontVariant: ['tabular-nums']`, so the digits don't jump when they update.
 
 ### Performance

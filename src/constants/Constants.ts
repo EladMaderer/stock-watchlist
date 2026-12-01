@@ -25,6 +25,9 @@ export const QUERY_KEYS = {
   quote: 'quote',
 } as const;
 
+// Only queries a row is using; removed symbols stay cached (and restored ones have no fetch function).
+export const ACTIVE_QUERIES = 'active';
+
 export const TIME_OF_DAY_FORMAT: Intl.DateTimeFormatOptions = {
   hour: '2-digit',
   minute: '2-digit',
@@ -97,3 +100,21 @@ export const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = {
 // The free plan serves consolidated (SIP) data only when it is at least 15 minutes old.
 export const SIP_DELAY_MS = 16 * MS_PER_MINUTE;
 export const DAILY_BARS_LOOKBACK_MS = 10 * MS_PER_DAY;
+
+export const APP_STATE_CHANGE_EVENT = 'change';
+export const APP_STATE_ACTIVE = 'active';
+export const BACK_PRESS_EVENT = 'hardwareBackPress';
+
+export const PRICE_FORMAT: Intl.NumberFormatOptions = {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+};
+
+// Sub-dollar stocks need more precision to show any movement.
+export const SUB_DOLLAR_PRICE_FORMAT: Intl.NumberFormatOptions = {
+  ...PRICE_FORMAT,
+  minimumFractionDigits: 4,
+  maximumFractionDigits: 4,
+};

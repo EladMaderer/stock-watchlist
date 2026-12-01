@@ -12,8 +12,7 @@ const cachedCloses = new Map<string, CachedClose>();
 const errorResponse = (status: HttpStatus, reason: QuoteErrorReason): Response =>
   Response.json({ error: reason }, { status });
 
-const isTimeout = (error: unknown): boolean =>
-  error instanceof DOMException && error.name === Api.timeoutErrorName;
+const isTimeout = (error: unknown): boolean => error instanceof DOMException && error.name === Api.timeoutErrorName;
 
 const readAlpacaKeys = (): AlpacaKeys | null => {
   const keyId = process.env.ALPACA_API_KEY_ID;

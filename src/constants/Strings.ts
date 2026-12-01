@@ -7,15 +7,10 @@ export const Strings = {
     saveFailed: 'Could not save the watchlist',
   },
   exitDialog: {
-    backPressEvent: 'hardwareBackPress',
     title: 'Exit Stock Watchlist?',
     message: 'Your watchlist is saved.',
     cancel: 'Cancel',
     exit: 'Exit',
-  },
-  appState: {
-    changeEvent: 'change',
-    active: 'active',
   },
   format: {
     locale: 'en-US',
@@ -52,10 +47,10 @@ export const Strings = {
     checking: 'Checking symbol',
     offlineHint: 'Connect to the internet to add stocks.',
     errors: {
-      [AddSymbolError.Invalid]: 'Use 1 to 5 letters, like META.',
+      [AddSymbolError.Invalid]: 'Use a US ticker, like META or BRK.B.',
       [AddSymbolError.Duplicate]: 'That stock is already in your list.',
       [AddSymbolError.ListFull]: `This demo tracks up to ${MAX_SYMBOLS} stocks to stay within the free data plan's limits. Remove one to add another.`,
-      [QuoteErrorReason.InvalidSymbol]: 'Use 1 to 5 letters, like META.',
+      [QuoteErrorReason.InvalidSymbol]: 'Use a US ticker, like META or BRK.B.',
       [QuoteErrorReason.NotFound]: 'No stock found with that symbol.',
       [QuoteErrorReason.RateLimited]: 'Too many requests right now. Try again in a minute.',
       [QuoteErrorReason.Timeout]: "Couldn't check that symbol. Try again.",
@@ -71,10 +66,8 @@ export const Strings = {
   market: {
     open: (closesAt: string) => `Market open · closes ${closesAt}`,
     closed: (opensAt: string) => `Market closed · opens ${opensAt}`,
-    hours: (opensAt: string, closesAt: string) => `US market hours ${opensAt}-${closesAt} local time`,
   },
   status: {
-    [ConnectionStatus.Online]: 'Live',
     [ConnectionStatus.Offline]: 'Offline',
     [ConnectionStatus.ApiFailing]: 'Delayed',
   },

@@ -31,12 +31,9 @@ describe('useConfirmExit', () => {
     await renderHook(() => useConfirmExit());
 
     expect(onBackPress(backPress)).toBe(true);
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Exit Stock Watchlist?',
-      'Your watchlist is saved.',
-      expect.any(Array),
-      { cancelable: true },
-    );
+    expect(Alert.alert).toHaveBeenCalledWith('Exit Stock Watchlist?', 'Your watchlist is saved.', expect.any(Array), {
+      cancelable: true,
+    });
     expect(BackHandler.exitApp).not.toHaveBeenCalled();
   });
 

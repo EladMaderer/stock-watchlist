@@ -68,23 +68,22 @@ describe('useAddSymbol', () => {
     expect(watchlist.add).not.toHaveBeenCalled();
   });
 
-  it.each([
-    [QuoteErrorReason.NotFound],
-    [QuoteErrorReason.RateLimited],
-    [QuoteErrorReason.Network],
-  ])('does not add when the API answers %p, and fails fast', async (reason) => {
-    fetchQuoteMock.mockRejectedValue(createQuoteError(reason));
+  it.each([[QuoteErrorReason.NotFound], [QuoteErrorReason.RateLimited], [QuoteErrorReason.Network]])(
+    'does not add when the API answers %p, and fails fast',
+    async (reason) => {
+      fetchQuoteMock.mockRejectedValue(createQuoteError(reason));
 
-    const { result } = await renderAdd();
+      const { result } = await renderAdd();
 
-    await act(async () => {
-      await result.current.submit('ZZZZ');
-    });
+      await act(async () => {
+        await result.current.submit('ZZZZ');
+      });
 
-    expect(result.current.error).toBe(reason);
-    expect(watchlist.add).not.toHaveBeenCalled();
-    expect(fetchQuoteMock).toHaveBeenCalledTimes(1);
-  });
+      expect(result.current.error).toBe(reason);
+      expect(watchlist.add).not.toHaveBeenCalled();
+      expect(fetchQuoteMock).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('ignores a second submit while the first is checking', async () => {
     fetchQuoteMock.mockResolvedValue(meta);

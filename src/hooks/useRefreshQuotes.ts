@@ -1,7 +1,7 @@
 import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
-import { QUERY_KEYS } from '../constants/Constants';
+import { ACTIVE_QUERIES, QUERY_KEYS } from '../constants/Constants';
 import { RefreshQuotes } from '../types/types';
 
 export const useRefreshQuotes = (): RefreshQuotes => {
@@ -17,7 +17,7 @@ export const useRefreshQuotes = (): RefreshQuotes => {
     setIsRefreshing(true);
 
     try {
-      await queryClient.refetchQueries({ queryKey: [QUERY_KEYS.quote] });
+      await queryClient.refetchQueries({ queryKey: [QUERY_KEYS.quote], type: ACTIVE_QUERIES });
     } finally {
       setIsRefreshing(false);
     }

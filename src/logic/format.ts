@@ -2,6 +2,8 @@ import { round } from 'lodash';
 
 import {
   MONTH_AND_DAY_FORMAT,
+  PRICE_FORMAT,
+  SUB_DOLLAR_PRICE_FORMAT,
   TIME_OF_DAY_FORMAT,
   TIME_WITH_SECONDS_FORMAT,
   WEEKDAY_FORMAT,
@@ -28,7 +30,10 @@ const ARROW_BY_DIRECTION: Record<PriceDirection, string> = {
   [PriceDirection.Flat]: Strings.empty,
 };
 
-export const formatPrice = (price: number): string => twoDecimals.format(price);
+const dollars = new Intl.NumberFormat(Strings.format.locale, PRICE_FORMAT);
+const subDollar = new Intl.NumberFormat(Strings.format.locale, SUB_DOLLAR_PRICE_FORMAT);
+
+export const formatPrice = (price: number): string => (price < 1 ? subDollar : dollars).format(price);
 
 // Decided from the displayed (rounded, absolute) value, so a change shown as 0.00% is flat.
 export const getPriceDirection = (changePercent: number): PriceDirection => {
@@ -73,11 +78,7 @@ export const describeChange = (changePercent: number): string => {
 // Time only for today; older quotes (a weekend, a holiday) also show the date.
 // Seconds for today's quotes, so the data's freshness is visible; the date for older ones.
 export const formatAsOf = (time: number, now: number): string =>
-  isSameLocalDay(time, now)
-    ? timeWithSeconds.format(time)
-    : `${monthAndDay.format(time)}, ${timeOfDay.format(time)}`;
-
-export const formatTime = (time: number): string => timeOfDay.format(time);
+  isSameLocalDay(time, now) ? timeWithSeconds.format(time) : `${monthAndDay.format(time)}, ${timeOfDay.format(time)}`;
 
 // For a moment within the coming week: "16:30" today, "Mon 16:30" otherwise.
 export const formatUpcoming = (time: number, now: number): string =>

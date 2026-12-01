@@ -30,7 +30,10 @@ describe('usePriceFlash', () => {
 
     expect(up[0]).toBe(1);
     expect(down).toEqual([]);
-    expect(timing).toHaveBeenCalledWith(result.current.upOpacity, expect.objectContaining({ toValue: 0, duration: 800 }));
+    expect(timing).toHaveBeenCalledWith(
+      result.current.upOpacity,
+      expect.objectContaining({ toValue: 0, duration: 800 }),
+    );
   });
 
   it('flashes red on a downtick', async () => {

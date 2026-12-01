@@ -4,18 +4,18 @@ import {
   formatAsOf,
   formatPercent,
   formatPrice,
-  formatTime,
   formatUpcoming,
   getPriceDirection,
 } from '../../src/logic/format';
 
 describe('formatPrice', () => {
   it.each([
-    [354, '354.00'],
-    [261.744, '261.74'],
-    [261.745, '261.75'],
-    [1234.5, '1,234.50'],
-    [0.5, '0.50'],
+    [354, '$354.00'],
+    [261.744, '$261.74'],
+    [261.745, '$261.75'],
+    [1234.5, '$1,234.50'],
+    [0.5, '$0.5000'],
+    [0.1234, '$0.1234'],
   ])('%p -> %p', (price, expected) => {
     expect(formatPrice(price)).toBe(expected);
   });
@@ -76,12 +76,8 @@ describe('formatAsOf (tests run in UTC)', () => {
   });
 });
 
-describe('formatTime and formatUpcoming (tests run in UTC)', () => {
+describe('formatUpcoming (tests run in UTC)', () => {
   const now = Date.UTC(2026, 11, 1, 15, 0);
-
-  it('formats a time of day', () => {
-    expect(formatTime(Date.UTC(2026, 11, 1, 14, 30))).toBe('14:30');
-  });
 
   it.each([
     ['later today', Date.UTC(2026, 11, 1, 21, 0), '21:00'],
@@ -91,4 +87,3 @@ describe('formatTime and formatUpcoming (tests run in UTC)', () => {
     expect(formatUpcoming(time, now)).toBe(expected);
   });
 });
-

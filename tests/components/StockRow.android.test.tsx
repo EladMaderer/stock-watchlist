@@ -15,10 +15,17 @@ const quote = { symbol: 'AAPL', price: 354, changePercent: -1.2662, quoteTime: D
 
 describe('StockRow on Android', () => {
   it('shows the row content inside the swipeable', async () => {
-    await render(<StockRow symbol="AAPL" state={{ status: QuoteStatus.Success, quote, isStale: false }} now={NOW} onRemove={jest.fn()} />);
+    await render(
+      <StockRow
+        symbol="AAPL"
+        state={{ status: QuoteStatus.Success, quote, isStale: false }}
+        now={NOW}
+        onRemove={jest.fn()}
+      />,
+    );
 
     expect(screen.getByText('AAPL')).toBeOnTheScreen();
-    expect(screen.getByText('354.00')).toBeOnTheScreen();
+    expect(screen.getByText('$354.00')).toBeOnTheScreen();
   });
 
   it('offers remove as an accessibility action, since a swipe is not accessible', async () => {

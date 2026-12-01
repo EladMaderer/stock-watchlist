@@ -51,31 +51,31 @@ describe('WatchlistScreen', () => {
   it('shows the six default stocks with their prices', async () => {
     await renderScreen();
 
-    expect(await screen.findByText('354.00')).toBeOnTheScreen();
+    expect(await screen.findByText('$354.00')).toBeOnTheScreen();
 
     for (const symbol of ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'TSLA']) {
       expect(screen.getByText(symbol)).toBeOnTheScreen();
     }
 
-    expect(await screen.findByText('413.73')).toBeOnTheScreen();
+    expect(await screen.findByText('$413.73')).toBeOnTheScreen();
     expect(screen.getAllByText('▲ +1.25%')).toHaveLength(6);
   });
 
   it('adds a stock after checking it with the API', async () => {
     await renderScreen();
-    await screen.findByText('354.00');
+    await screen.findByText('$354.00');
 
     await fireEvent.changeText(screen.getByLabelText('Stock symbol'), 'meta');
     await fireEvent.press(screen.getByRole('button', { name: 'Add' }));
 
     expect(await screen.findByText('META')).toBeOnTheScreen();
-    expect(await screen.findByText('600.50')).toBeOnTheScreen();
+    expect(await screen.findByText('$600.50')).toBeOnTheScreen();
     expect(screen.getByLabelText('Stock symbol')).toHaveDisplayValue('');
   });
 
   it('rejects a duplicate without calling the API again', async () => {
     await renderScreen();
-    await screen.findByText('354.00');
+    await screen.findByText('$354.00');
 
     const callsBefore = fetchQuoteMock.mock.calls.length;
 
@@ -88,7 +88,7 @@ describe('WatchlistScreen', () => {
 
   it('removes a stock', async () => {
     await renderScreen();
-    await screen.findByText('354.00');
+    await screen.findByText('$354.00');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Remove AAPL' }));
 
@@ -98,13 +98,13 @@ describe('WatchlistScreen', () => {
 
   it('shows the offline banner, keeps the prices and disables Add', async () => {
     await renderScreen();
-    await screen.findByText('354.00');
+    await screen.findByText('$354.00');
 
     await act(() => onlineManager.setOnline(false));
 
     expect(screen.getByRole('alert')).toBeOnTheScreen();
     expect(screen.getByText(/^Showing prices from \d{2}:\d{2}:\d{2}\. Reconnecting\.\.\.$/)).toBeOnTheScreen();
-    expect(screen.getByText('354.00')).toBeOnTheScreen();
+    expect(screen.getByText('$354.00')).toBeOnTheScreen();
     expect(screen.getByText('Connect to the internet to add stocks.')).toBeOnTheScreen();
   });
 

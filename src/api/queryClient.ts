@@ -5,12 +5,13 @@ import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query'
 import { AppState } from 'react-native';
 
 import {
+  APP_STATE_ACTIVE,
+  APP_STATE_CHANGE_EVENT,
   MAX_RETRIES,
   SNAPSHOT_MAX_AGE_MS,
   SNAPSHOT_SAVE_THROTTLE_MS,
   STORAGE_KEYS,
 } from '../constants/Constants';
-import { Strings } from '../constants/Strings';
 import { isRetryableError } from '../logic/utils';
 
 export const queryClient = new QueryClient({
@@ -40,8 +41,8 @@ export const setupQueryManagers = (): void => {
   );
 
   focusManager.setEventListener((handleFocus) => {
-    const subscription = AppState.addEventListener(Strings.appState.changeEvent, (status) =>
-      handleFocus(status === Strings.appState.active),
+    const subscription = AppState.addEventListener(APP_STATE_CHANGE_EVENT, (status) =>
+      handleFocus(status === APP_STATE_ACTIVE),
     );
 
     return () => subscription.remove();

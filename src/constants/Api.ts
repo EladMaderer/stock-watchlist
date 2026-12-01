@@ -4,10 +4,8 @@ import { Strings } from './Strings';
 export const Api = {
   baseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? Strings.empty,
   quotePath: '/api/quote',
-  alpacaSnapshotUrl: (symbol: string) =>
-    `https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/snapshot`,
-  alpacaDailyBarsUrl: (symbol: string) =>
-    `https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/bars`,
+  alpacaSnapshotUrl: (symbol: string) => `https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/snapshot`,
+  alpacaDailyBarsUrl: (symbol: string) => `https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/bars`,
   methods: {
     get: 'GET',
   },

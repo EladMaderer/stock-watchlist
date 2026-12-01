@@ -39,10 +39,7 @@ const renderValues = (state: QuoteState, flash: PriceFlash): ReactNode => {
             <Text style={styles.price}>{formatPrice(state.quote.price)}</Text>
           </View>
           <View style={[styles.changePill, { backgroundColor }]}>
-            <Text
-              style={[styles.change, { color }]}
-              accessibilityLabel={describeChange(state.quote.changePercent)}
-            >
+            <Text style={[styles.change, { color }]} accessibilityLabel={describeChange(state.quote.changePercent)}>
               {formatPercent(state.quote.changePercent)}
             </Text>
           </View>
@@ -64,9 +61,7 @@ export const StockRowContent = ({ symbol, state, now, trailing }: StockRowConten
           {isSuccess && state.isStale && <Text style={styles.staleTag}>{Strings.row.stale}</Text>}
         </View>
         {isSuccess && (
-          <Text style={styles.asOf}>
-            {`${Strings.row.asOf} ${formatAsOf(state.quote.quoteTime, now)}`}
-          </Text>
+          <Text style={styles.asOf}>{`${Strings.row.asOf} ${formatAsOf(state.quote.quoteTime, now)}`}</Text>
         )}
       </View>
 

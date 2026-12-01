@@ -1,9 +1,4 @@
-import {
-  parseAlpacaSnapshot,
-  parseDailyBars,
-  pickPreviousClose,
-  toQuote,
-} from '../../src/logic/parseAlpacaSnapshot';
+import { parseAlpacaSnapshot, parseDailyBars, pickPreviousClose, toQuote } from '../../src/logic/parseAlpacaSnapshot';
 
 const snapshot = {
   symbol: 'AAPL',
@@ -50,9 +45,9 @@ describe('parseDailyBars', () => {
   });
 
   it('skips malformed bars', () => {
-    expect(parseDailyBars({ bars: [bar('2026-11-30', 354), { t: 'x', c: 1 }, { t: bar('2026-11-30', 0).t, c: 0 }] })).toEqual([
-      { day: day('2026-11-30'), close: 354 },
-    ]);
+    expect(
+      parseDailyBars({ bars: [bar('2026-11-30', 354), { t: 'x', c: 1 }, { t: bar('2026-11-30', 0).t, c: 0 }] }),
+    ).toEqual([{ day: day('2026-11-30'), close: 354 }]);
   });
 
   it.each([
@@ -74,7 +69,7 @@ describe('pickPreviousClose', () => {
   ];
 
   it.each([
-    ['a Tuesday trade uses Monday, ignoring today\'s partial bar', day('2026-12-01'), 102],
+    ["a Tuesday trade uses Monday, ignoring today's partial bar", day('2026-12-01'), 102],
     ['a Monday trade uses Friday', day('2026-11-30'), 101],
     ['a Friday trade skips the Thanksgiving holiday', day('2026-11-27'), 100],
     ['no earlier bar', day('2026-11-25'), null],

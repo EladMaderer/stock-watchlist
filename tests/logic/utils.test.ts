@@ -235,12 +235,36 @@ describe('toQuoteState', () => {
     ['nothing yet', snapshot(), { status: QuoteStatus.Loading }],
     ['offline with nothing yet', snapshot({ isPaused: true }), { status: QuoteStatus.Loading }],
     ['a fresh quote', snapshot(fresh), { status: QuoteStatus.Success, quote, isStale: false }],
-    ['a quote older than 30 s', snapshot({ data: quote, dataUpdatedAt: NOW - 31_000 }), { status: QuoteStatus.Success, quote, isStale: true }],
-    ['a quote while offline', snapshot({ ...fresh, isPaused: true }), { status: QuoteStatus.Success, quote, isStale: true }],
-    ['a quote whose refresh is retrying', snapshot({ ...fresh, failureCount: 1, failureReason: serverError }), { status: QuoteStatus.Success, quote, isStale: true }],
-    ['a quote whose refresh failed', snapshot({ ...fresh, isError: true, error: serverError }), { status: QuoteStatus.Success, quote, isStale: true }],
-    ['no quote and not found', snapshot({ isError: true, error: createQuoteError(QuoteErrorReason.NotFound) }), { status: QuoteStatus.Error, reason: QuoteErrorReason.NotFound }],
-    ['no quote and an unknown error', snapshot({ isError: true, error: new Error('boom') }), { status: QuoteStatus.Error, reason: QuoteErrorReason.Server }],
+    [
+      'a quote older than 30 s',
+      snapshot({ data: quote, dataUpdatedAt: NOW - 31_000 }),
+      { status: QuoteStatus.Success, quote, isStale: true },
+    ],
+    [
+      'a quote while offline',
+      snapshot({ ...fresh, isPaused: true }),
+      { status: QuoteStatus.Success, quote, isStale: true },
+    ],
+    [
+      'a quote whose refresh is retrying',
+      snapshot({ ...fresh, failureCount: 1, failureReason: serverError }),
+      { status: QuoteStatus.Success, quote, isStale: true },
+    ],
+    [
+      'a quote whose refresh failed',
+      snapshot({ ...fresh, isError: true, error: serverError }),
+      { status: QuoteStatus.Success, quote, isStale: true },
+    ],
+    [
+      'no quote and not found',
+      snapshot({ isError: true, error: createQuoteError(QuoteErrorReason.NotFound) }),
+      { status: QuoteStatus.Error, reason: QuoteErrorReason.NotFound },
+    ],
+    [
+      'no quote and an unknown error',
+      snapshot({ isError: true, error: new Error('boom') }),
+      { status: QuoteStatus.Error, reason: QuoteErrorReason.Server },
+    ],
   ])('%s', (_label, result, expected) => {
     expect(toQuoteState(result, NOW)).toEqual(expected);
   });
@@ -258,7 +282,11 @@ describe('toQuotesView', () => {
 
   it.each([
     ['no quotes', [snapshot(), snapshot()], null],
-    ['the newest update time', [snapshot({ data: quote, dataUpdatedAt: 100 }), snapshot({ data: quote, dataUpdatedAt: 300 })], 300],
+    [
+      'the newest update time',
+      [snapshot({ data: quote, dataUpdatedAt: 100 }), snapshot({ data: quote, dataUpdatedAt: 300 })],
+      300,
+    ],
   ])('lastUpdatedAt with %s', (_label, results, expected) => {
     expect(toQuotesView(['A', 'B'], results, NOW).lastUpdatedAt).toBe(expected);
   });
@@ -266,9 +294,21 @@ describe('toQuotesView', () => {
   it.each([
     ['everything fine', [snapshot(fresh)], false],
     ['a recoverable failure', [snapshot({ failureCount: 1, failureReason: serverError })], true],
-    ['a rate limit', [snapshot({ failureCount: 2, failureReason: createQuoteError(QuoteErrorReason.RateLimited) })], true],
-    ['a symbol not found, which is not an API problem', [snapshot({ failureCount: 1, failureReason: createQuoteError(QuoteErrorReason.NotFound) })], false],
-    ['paused while offline, which is the offline banner instead', [snapshot({ failureCount: 1, failureReason: serverError, isPaused: true })], false],
+    [
+      'a rate limit',
+      [snapshot({ failureCount: 2, failureReason: createQuoteError(QuoteErrorReason.RateLimited) })],
+      true,
+    ],
+    [
+      'a symbol not found, which is not an API problem',
+      [snapshot({ failureCount: 1, failureReason: createQuoteError(QuoteErrorReason.NotFound) })],
+      false,
+    ],
+    [
+      'paused while offline, which is the offline banner instead',
+      [snapshot({ failureCount: 1, failureReason: serverError, isPaused: true })],
+      false,
+    ],
   ])('isApiFailing with %s', (_label, results, expected) => {
     expect(toQuotesView(['AAPL'], results, NOW).isApiFailing).toBe(expected);
   });

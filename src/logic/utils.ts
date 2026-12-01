@@ -27,10 +27,7 @@ export const isValidSymbol = (symbol: string): boolean => SYMBOL_PATTERN.test(sy
 const isQuoteErrorReason = (value: string): value is QuoteErrorReason =>
   includes(Object.values(QuoteErrorReason), value);
 
-const NON_RETRYABLE_REASONS: readonly QuoteErrorReason[] = [
-  QuoteErrorReason.InvalidSymbol,
-  QuoteErrorReason.NotFound,
-];
+const NON_RETRYABLE_REASONS: readonly QuoteErrorReason[] = [QuoteErrorReason.InvalidSymbol, QuoteErrorReason.NotFound];
 
 export const createQuoteError = (reason: QuoteErrorReason): Error => new Error(reason);
 

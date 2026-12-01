@@ -20,7 +20,11 @@ module.exports = defineConfig([
         'error',
         { blankLine: 'always', prev: '*', next: 'return' },
         { blankLine: 'always', prev: ['const', 'let'], next: '*' },
-        { blankLine: 'any', prev: ['singleline-const', 'singleline-let'], next: ['singleline-const', 'singleline-let'] },
+        {
+          blankLine: 'any',
+          prev: ['singleline-const', 'singleline-let'],
+          next: ['singleline-const', 'singleline-let'],
+        },
         { blankLine: 'always', prev: '*', next: ['multiline-const', 'multiline-let'] },
         { blankLine: 'always', prev: '*', next: ['if', 'try', 'switch', 'for', 'while'] },
         { blankLine: 'always', prev: ['if', 'try', 'switch', 'for', 'while'], next: '*' },

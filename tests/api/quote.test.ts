@@ -134,15 +134,18 @@ describe('api/quote', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each(['ALPACA_API_KEY_ID', 'ALPACA_API_SECRET_KEY'])('fails with 500 and logs when %s is missing', async (name) => {
-    delete process.env[name];
+  it.each(['ALPACA_API_KEY_ID', 'ALPACA_API_SECRET_KEY'])(
+    'fails with 500 and logs when %s is missing',
+    async (name) => {
+      delete process.env[name];
 
-    const response = await callQuote('?symbol=AAPL');
+      const response = await callQuote('?symbol=AAPL');
 
-    expect(response.status).toBe(500);
-    expect(console.error).toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(500);
+      expect(console.error).toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     [404, 404, 'notFound'],

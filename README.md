@@ -2,6 +2,8 @@
 
 Real-time US stock prices on the web and on Android, from one Expo codebase.
 
+<img src="docs/screenshot.png" width="320" alt="The watchlist: market status, six US stocks with live prices and daily change">
+
 - Web: https://stock-watchlist-theta-sand.vercel.app
 - Android demo video: [stock-watchlist-android-demo.mp4](https://github.com/EladMaderer/stock-watchlist/releases/download/v1.0.0/stock-watchlist-android-demo.mp4) (75 s, recorded during market hours)
 - Android APK: [stock-watchlist.apk](https://github.com/EladMaderer/stock-watchlist/releases/download/v1.0.0/stock-watchlist.apk) (arm64, from the [v1.0.0 release](https://github.com/EladMaderer/stock-watchlist/releases/tag/v1.0.0))
@@ -15,19 +17,16 @@ npm ci
 cp .env.example .env
 ```
 
-In `.env`:
-
-- `ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`: a free key pair from [alpaca.markets](https://alpaca.markets) (paper account, no funding). Used only by the server function.
-- `EXPO_PUBLIC_API_BASE_URL`: `https://stock-watchlist-theta-sand.vercel.app`, the API that local web and Android call.
+In `.env`, set `EXPO_PUBLIC_API_BASE_URL=https://stock-watchlist-theta-sand.vercel.app`. That's all you need: the web and Android apps call the deployed API, so no API keys are required. The Alpaca keys (`ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`, a free pair from [alpaca.markets](https://alpaca.markets)) are only for deploying the API function yourself.
 
 | Task | Command |
 |---|---|
 | Web | `npm run web` |
 | Android | `npm run android` |
 | Tests | `npm test` |
-| Typecheck, lint | `npm run typecheck`, `npm run lint` |
+| Typecheck, lint, format | `npm run typecheck`, `npm run lint`, `npm run format` |
 
-Vercel deploys the web app and `api/` on every push to `main`, with the two Alpaca keys in its environment variables.
+CI (GitHub Actions) runs typecheck, lint, the format check and the tests on every push. Vercel deploys the web app and `api/` from `main`, and its build runs the typecheck and tests first, so a failing commit never reaches production.
 
 ## Requirements
 
@@ -73,4 +72,6 @@ Consolidated (non-IEX) prices, streaming through a WebSocket relay, symbol autoc
 
 ## How I used AI
 
-Built with Claude Code as a pair programmer, under the rules in [CLAUDE.md](CLAUDE.md). I made each decision from proposed options and reviewed every change.
+- **Pair programmer:** Claude Code wrote most of the code, one small slice at a time, under the rules in [CLAUDE.md](CLAUDE.md) (my starting brief).
+- **I decided:** every choice was presented as options with trade-offs, and I picked; the outcomes are in [DECISIONS.md](DECISIONS.md). I overrode it often, for example on code style (no classes, no inline strings) and on scope.
+- **I verified:** typecheck, lint and tests on every slice, the app on a real Android emulator with the network switched off, and the data itself. When live prices looked stuck I had the refresh rate measured, which led to switching providers; a review then showed the % change was based on the wrong close, which was measured and fixed to match the official close.

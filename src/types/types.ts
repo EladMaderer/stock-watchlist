@@ -2,13 +2,7 @@ import { UseQueryResult } from '@tanstack/react-query';
 import { ReactNode } from 'react';
 import { Animated } from 'react-native';
 
-import {
-  AddSymbolError,
-  ConnectionStatus,
-  EmptyReason,
-  QuoteErrorReason,
-  QuoteStatus,
-} from '../constants/Enums';
+import { AddSymbolError, ConnectionStatus, EmptyReason, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
 
 export type Quote = {
   symbol: string;
@@ -23,9 +17,7 @@ export type QuoteState =
   | { status: QuoteStatus.Error; reason: QuoteErrorReason }
   | { status: QuoteStatus.Success; quote: Quote; isStale: boolean };
 
-export type AddSymbolResult =
-  | { ok: true; symbol: string; symbols: string[] }
-  | { ok: false; error: AddSymbolError };
+export type AddSymbolResult = { ok: true; symbol: string; symbols: string[] } | { ok: false; error: AddSymbolError };
 
 export type Watchlist = {
   // Null while the saved list is still loading from storage.

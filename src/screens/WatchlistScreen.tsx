@@ -17,7 +17,6 @@ import { useNow } from '../hooks/useNow';
 import { useQuotes } from '../hooks/useQuotes';
 import { useRefreshQuotes } from '../hooks/useRefreshQuotes';
 import { useWatchlist } from '../hooks/useWatchlist';
-import { formatTime } from '../logic/format';
 import { getMarketSession } from '../logic/market';
 
 const NO_SYMBOLS: string[] = [];
@@ -74,22 +73,19 @@ export const WatchlistScreen = () => {
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.content}>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          {Strings.header.title}
-        </Text>
-        <MarketPill session={session} now={now} />
-        <Text style={styles.subtitle}>
-          {Strings.market.hours(formatTime(session.opensAt), formatTime(session.closesAt))}
-        </Text>
-        <Text style={styles.subtitle}>{Strings.header.subtitle}</Text>
-      </View>
+        <View style={styles.header}>
+          <Text style={styles.title} accessibilityRole="header">
+            {Strings.header.title}
+          </Text>
+          <MarketPill session={session} now={now} />
+          <Text style={styles.subtitle}>{Strings.header.subtitle}</Text>
+        </View>
 
-      <ConnectionBanner status={status} lastUpdatedAt={lastUpdatedAt} now={now} />
-      <AddSymbolForm form={addForm} isOffline={isOffline} />
-      <View style={styles.divider} />
+        <ConnectionBanner status={status} lastUpdatedAt={lastUpdatedAt} now={now} />
+        <AddSymbolForm form={addForm} isOffline={isOffline} />
+        <View style={styles.divider} />
 
-      {renderList()}
+        {renderList()}
       </View>
     </View>
   );
