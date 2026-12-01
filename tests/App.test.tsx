@@ -1,15 +1,21 @@
 import { render, screen } from '@testing-library/react-native';
 
 import { App } from '../App';
+import { fetchQuote } from '../src/api/fetchQuote';
 
-// Slice 0 smoke test: proves jest-expo and RNTL render our components.
-// Replaced by the WatchlistScreen test in slice 6.
-describe('App spike', () => {
-  it('shows the hardcoded row', async () => {
+jest.mock('../src/api/fetchQuote');
+
+describe('App', () => {
+  it('renders the watchlist screen inside its providers', async () => {
+    jest.mocked(fetchQuote).mockImplementation(async (symbol) => ({
+      symbol,
+      price: 100,
+      changePercent: 0,
+      quoteTime: Date.now(),
+    }));
+
     await render(<App />);
 
-    expect(screen.getByText('AAPL')).toBeOnTheScreen();
-    expect(screen.getByText('123.45')).toBeOnTheScreen();
-    expect(screen.getByText('▲ +1.23%')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Watchlist' })).toBeOnTheScreen();
   });
 });

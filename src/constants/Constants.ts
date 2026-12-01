@@ -1,3 +1,4 @@
+export const MS_PER_SECOND = 1_000;
 export const POLL_INTERVAL_MS = 10_000;
 export const CDN_CACHE_SECONDS = 10;
 export const REQUEST_TIMEOUT_MS = 8_000;

@@ -79,3 +79,7 @@ export type ConnectionBannerProps = {
 export type EmptyStateProps = {
   reason: EmptyReason;
 };
+
+export type StatusPillProps = {
+  status: ConnectionStatus;
+};

@@ -17,6 +17,7 @@ describe('ConnectionBanner', () => {
       <ConnectionBanner status={ConnectionStatus.Offline} lastUpdatedAt={Date.UTC(2026, 11, 1, 14, 32)} now={NOW} />,
     );
 
+    expect(screen.getByRole('alert')).toBeOnTheScreen();
     expect(screen.getByText('Offline')).toBeOnTheScreen();
     expect(screen.getByText('Showing prices from 14:32. Reconnecting...')).toBeOnTheScreen();
   });

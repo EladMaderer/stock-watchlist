@@ -1,67 +1,26 @@
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { StatusBar } from 'expo-status-bar';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-// Slice 0 spike only: proves the stack renders on Android, web and Vercel.
-// Replaced by WatchlistScreen in slice 6.
-interface SpikeRow {
-  symbol: string;
-  price: string;
-  change: string;
-}
+import { persistOptions, queryClient, setupQueryManagers } from './src/api/queryClient';
+import { Theme } from './src/constants/Theme';
+import { WatchlistScreen } from './src/screens/WatchlistScreen';
 
-const SPIKE_ROWS: SpikeRow[] = [{ symbol: 'AAPL', price: '123.45', change: '▲ +1.23%' }];
+setupQueryManagers();
 
 export const App = () => (
-  <View style={styles.container}>
-    <Text style={styles.title}>Watchlist</Text>
-    <FlatList
-      data={SPIKE_ROWS}
-      keyExtractor={(row) => row.symbol}
-      renderItem={({ item }) => (
-        <View style={styles.row}>
-          <Text style={styles.symbol}>{item.symbol}</Text>
-          <Text style={styles.price}>{item.price}</Text>
-          <Text style={styles.change}>{item.change}</Text>
-        </View>
-      )}
-    />
-    <StatusBar style="auto" />
-  </View>
+  <SafeAreaProvider style={styles.root}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      <StatusBar style="light" />
+      <WatchlistScreen />
+    </PersistQueryClientProvider>
+  </SafeAreaProvider>
 );
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: '#fff',
-    paddingTop: 48,
-    paddingHorizontal: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: 16,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 44,
-  },
-  symbol: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  price: {
-    width: 96,
-    textAlign: 'right',
-    fontSize: 16,
-    fontVariant: ['tabular-nums'],
-  },
-  change: {
-    width: 96,
-    textAlign: 'right',
-    fontSize: 16,
-    fontVariant: ['tabular-nums'],
-    color: '#1a7f37',
+    backgroundColor: Theme.colors.background,
   },
 });

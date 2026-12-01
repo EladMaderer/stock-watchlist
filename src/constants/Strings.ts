@@ -1,5 +1,5 @@
 import { MAX_SYMBOLS } from './Constants';
-import { AddSymbolError, EmptyReason, QuoteErrorReason } from './Enums';
+import { AddSymbolError, ConnectionStatus, EmptyReason, QuoteErrorReason } from './Enums';
 
 export const Strings = {
   empty: '',
@@ -58,9 +58,16 @@ export const Strings = {
       [QuoteErrorReason.InvalidResponse]: "Couldn't check that symbol. Try again.",
     },
   },
+  header: {
+    title: 'Watchlist',
+    subtitle: (pollSeconds: number) => `US stocks · Updates every ${pollSeconds}s`,
+  },
+  status: {
+    [ConnectionStatus.Online]: 'Live',
+    [ConnectionStatus.Offline]: 'Offline',
+    [ConnectionStatus.ApiFailing]: 'Delayed',
+  },
   banner: {
-    offlineLabel: 'Offline',
-    delayedLabel: 'Delayed',
     offline: 'Reconnecting...',
     offlineWithTime: (time: string) => `Showing prices from ${time}. Reconnecting...`,
     delayed: 'Prices delayed. Retrying...',

@@ -22,7 +22,7 @@ const renderQuotes = async (symbols: string[]) => {
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
 
-  const hook = await renderHook(() => useQuotes(symbols), { wrapper });
+  const hook = await renderHook(() => useQuotes(symbols, Date.now()), { wrapper });
 
   return { ...hook, client };
 };

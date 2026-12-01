@@ -43,6 +43,7 @@ One entry per decision, added in the step it was made.
 - Chose: A
 - Why: built in, works on web, virtualizes, and keys rows by symbol.
 - Trade-off: FlashList is faster for very long lists, which a watchlist isn't, and it is one more dependency.
+- Revisited in slice 6: with at most 8 rows (decision 15), virtualization does nothing for us. FlatList was kept for its empty-state slot, stable keys and pull-to-refresh control, and so raising `MAX_SYMBOLS` later needs no other change. A `ScrollView` with `map` would work equally well at this size.
 
 ## 7. No navigation library
 - Context: the app is one screen.

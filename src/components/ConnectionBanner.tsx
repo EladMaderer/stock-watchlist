@@ -14,7 +14,6 @@ export const ConnectionBanner = ({ status, lastUpdatedAt, now }: ConnectionBanne
   const isOffline = status === ConnectionStatus.Offline;
   const color = isOffline ? Theme.colors.warning : Theme.colors.info;
   const backgroundColor = isOffline ? Theme.colors.warningTint : Theme.colors.infoTint;
-  const label = isOffline ? Strings.banner.offlineLabel : Strings.banner.delayedLabel;
 
   const offlineMessage =
     lastUpdatedAt === null
@@ -22,9 +21,14 @@ export const ConnectionBanner = ({ status, lastUpdatedAt, now }: ConnectionBanne
       : Strings.banner.offlineWithTime(formatAsOf(lastUpdatedAt, now));
 
   return (
-    <View style={[styles.banner, { backgroundColor }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <View
+      style={[styles.banner, { backgroundColor }]}
+      accessible
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+    >
       <View style={[styles.dot, { backgroundColor: color }]} />
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      <Text style={[styles.label, { color }]}>{Strings.status[status]}</Text>
       <Text style={styles.message}>{isOffline ? offlineMessage : Strings.banner.delayed}</Text>
     </View>
   );
