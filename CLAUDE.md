@@ -115,7 +115,7 @@ type QuoteState =
   | { status: QuoteStatus.Success; quote: Quote; isStale: boolean };
 ```
 
-- Arrow-function consts for everything, components and hooks included. No `function` declarations.
+- Arrow-function consts for everything, components and hooks included. No `function` declarations. No classes.
 - Named exports. Default exports only where the tool needs one: the Expo app entry and the Vercel function handler.
 - Naming: camelCase, PascalCase for components, `useXyz` for hooks, `SCREAMING_SNAKE` for module constants. Specific names (`StockRow`, not `Item`).
 - Comments only for "why", never for "what".

@@ -127,3 +127,10 @@ One entry per decision, added in the step it was made.
 - Chose: C
 - Why: `isString(x)` reads better than `typeof x === 'string'`, and `import { isString } from 'lodash'` is the simplest import form.
 - Trade-off: one more dependency, and the whole of lodash (about 70 KB minified) goes into the web bundle, because Metro can't strip unused code from lodash's CommonJS build. Per-method imports (B) would fix that if bundle size matters. lodash's `isFinite` and `isPlainObject` aren't TypeScript type guards, so a small `isRecord` guard stays.
+
+## 19. Symbols outside the free plan get their own reason
+- Context: live calls showed Finnhub has two ways of refusing a symbol. A truly unknown one returns 200 with a price of 0, but some known symbols return 403 "You don't have access to this resource" on the free plan. Treated as a server error, the app would show "Prices delayed. Retrying..." and retry forever.
+- Options: A) map 403 to `notFound`  B) a separate `notAvailable` reason, returned as 403
+- Chose: B
+- Why: the user gets an accurate message ("isn't available on the free data plan" instead of "not found"), and the add form rejects it at once instead of adding a row that never loads.
+- Trade-off: one more reason to map and test.

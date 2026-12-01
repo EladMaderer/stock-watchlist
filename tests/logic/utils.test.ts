@@ -1,4 +1,29 @@
-import { isFiniteNumber, isRecord, isValidSymbol } from '../../src/logic/utils';
+import { QuoteErrorReason } from '../../src/constants/Enums';
+import {
+  createQuoteError,
+  getQuoteErrorReason,
+  isFiniteNumber,
+  isRecord,
+  isValidSymbol,
+  readJson,
+} from '../../src/logic/utils';
+
+describe('createQuoteError / getQuoteErrorReason', () => {
+  it('round-trips every reason', () => {
+    Object.values(QuoteErrorReason).forEach((reason) => {
+      expect(getQuoteErrorReason(createQuoteError(reason))).toBe(reason);
+    });
+  });
+
+  it.each([
+    ['a plain Error', new Error('boom')],
+    ['a TypeError', new TypeError('fetch failed')],
+    ['a string', 'notFound'],
+    ['null', null],
+  ])('returns null for %s', (_label, error) => {
+    expect(getQuoteErrorReason(error)).toBeNull();
+  });
+});
 
 describe('isRecord', () => {
   it.each([
@@ -45,5 +70,18 @@ describe('isValidSymbol', () => {
     ['../etc', false],
   ])('%p -> %p', (symbol, expected) => {
     expect(isValidSymbol(symbol)).toBe(expected);
+  });
+});
+
+describe('readJson', () => {
+  it('parses a JSON body', async () => {
+    expect(await readJson(new Response('{"a":1}'))).toEqual({ a: 1 });
+  });
+
+  it.each([
+    ['an HTML body', '<html>'],
+    ['an empty body', ''],
+  ])('returns null for %s', async (_label, body) => {
+    expect(await readJson(new Response(body))).toBeNull();
   });
 });

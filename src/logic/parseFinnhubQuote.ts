@@ -7,10 +7,13 @@ export const parseFinnhubQuote = (symbol: string, raw: unknown): FinnhubQuoteRes
   if (!isRecord(raw)) {
     return { kind: FinnhubQuoteKind.Invalid };
   }
+
   const { c: price, dp: changePercent, t: quoteTimeSeconds } = raw;
+
   if (price === 0) {
     return { kind: FinnhubQuoteKind.NotFound };
   }
+
   if (
     !isFiniteNumber(price) ||
     price < 0 ||
@@ -19,6 +22,7 @@ export const parseFinnhubQuote = (symbol: string, raw: unknown): FinnhubQuoteRes
   ) {
     return { kind: FinnhubQuoteKind.Invalid };
   }
+
   return {
     kind: FinnhubQuoteKind.Quote,
     quote: { symbol, price, changePercent, quoteTime: quoteTimeSeconds * 1000 },

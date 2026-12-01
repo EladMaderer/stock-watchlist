@@ -7,7 +7,9 @@ export const parseQuote = (raw: unknown): Quote | null => {
   if (!isRecord(raw)) {
     return null;
   }
+
   const { symbol, price, changePercent, quoteTime } = raw;
+
   if (
     !isString(symbol) ||
     !isFiniteNumber(price) ||
@@ -17,5 +19,6 @@ export const parseQuote = (raw: unknown): Quote | null => {
   ) {
     return null;
   }
+
   return { symbol, price, changePercent, quoteTime };
 };

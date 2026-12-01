@@ -44,6 +44,7 @@ describe('api/quote', () => {
     await callQuote('?symbol=AAPL');
 
     const [url, init] = fetchMock.mock.calls[0];
+
     expect(String(url)).toBe('https://finnhub.io/api/v1/quote?symbol=AAPL');
     expect(init.headers).toEqual({ 'X-Finnhub-Token': 'test-key' });
   });
@@ -87,6 +88,7 @@ describe('api/quote', () => {
   });
 
   it.each([
+    [403, 403, 'notAvailable'],
     [429, 429, 'rateLimited'],
     [401, 502, 'server'],
     [500, 502, 'server'],

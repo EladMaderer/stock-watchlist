@@ -2,7 +2,7 @@ import { Api } from '../src/constants/Api';
 import { UPSTREAM_TIMEOUT_MS } from '../src/constants/Constants';
 import { FinnhubQuoteKind, HttpStatus, QuoteErrorReason } from '../src/constants/Enums';
 import { parseFinnhubQuote } from '../src/logic/parseFinnhubQuote';
-import { isValidSymbol } from '../src/logic/utils';
+import { isValidSymbol, readJson } from '../src/logic/utils';
 
 const errorResponse = (status: HttpStatus, reason: QuoteErrorReason): Response =>
   Response.json({ error: reason }, { status });
@@ -12,7 +12,9 @@ const isTimeout = (error: unknown): boolean =>
 
 const fetchFinnhub = (symbol: string, apiKey: string): Promise<Response> => {
   const url = new URL(Api.finnhubQuoteUrl);
+
   url.searchParams.set(Api.params.symbol, symbol);
+
   return fetch(url, {
     headers: { [Api.headers.finnhubToken]: apiKey },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
@@ -28,17 +30,21 @@ const handleQuote = async (request: Request): Promise<Response> => {
   }
 
   const symbol = new URL(request.url).searchParams.get(Api.params.symbol);
+
   if (symbol === null || !isValidSymbol(symbol)) {
     return errorResponse(HttpStatus.BadRequest, QuoteErrorReason.InvalidSymbol);
   }
 
   const apiKey = process.env.FINNHUB_API_KEY;
+
   if (!apiKey) {
     console.error(Api.logs.missingKey);
+
     return errorResponse(HttpStatus.InternalServerError, QuoteErrorReason.Server);
   }
 
   let upstream: Response;
+
   try {
     upstream = await fetchFinnhub(symbol, apiKey);
   } catch (error) {
@@ -47,16 +53,23 @@ const handleQuote = async (request: Request): Promise<Response> => {
       : errorResponse(HttpStatus.BadGateway, QuoteErrorReason.Network);
   }
 
+  if (upstream.status === HttpStatus.Forbidden) {
+    return errorResponse(HttpStatus.Forbidden, QuoteErrorReason.NotAvailable);
+  }
+
   if (upstream.status === HttpStatus.TooManyRequests) {
     return errorResponse(HttpStatus.TooManyRequests, QuoteErrorReason.RateLimited);
   }
+
   if (!upstream.ok) {
     console.error(Api.logs.upstreamStatus, upstream.status);
+
     return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.Server);
   }
 
-  const raw: unknown = await upstream.json().catch(() => null);
+  const raw = await readJson(upstream);
   const result = parseFinnhubQuote(symbol, raw);
+
   switch (result.kind) {
     case FinnhubQuoteKind.NotFound:
       return errorResponse(HttpStatus.NotFound, QuoteErrorReason.NotFound);
