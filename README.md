@@ -5,8 +5,8 @@ Real-time US stock prices on the web and on Android, from one Expo codebase.
 <img src="docs/screenshot.png" width="320" alt="The watchlist: market status, six US stocks with live prices and daily change">
 
 - Web: https://stock-watchlist-theta-sand.vercel.app
-- Android demo video: [stock-watchlist-android-demo.mp4](https://github.com/EladMaderer/stock-watchlist/releases/download/v1.0.0/stock-watchlist-android-demo.mp4) (75 s, recorded during market hours)
-- Android APK: [stock-watchlist.apk](https://github.com/EladMaderer/stock-watchlist/releases/download/v1.0.0/stock-watchlist.apk) (arm64, from the [v1.0.0 release](https://github.com/EladMaderer/stock-watchlist/releases/tag/v1.0.0))
+- Android demo video: [stock-watchlist-android-demo.mp4](https://github.com/EladMaderer/stock-watchlist/releases/latest/download/stock-watchlist-android-demo.mp4) (75 s, recorded during market hours)
+- Android APK: [stock-watchlist.apk](https://github.com/EladMaderer/stock-watchlist/releases/latest/download/stock-watchlist.apk) (arm64, from the [latest release](https://github.com/EladMaderer/stock-watchlist/releases/latest))
 
 ## How to run
 

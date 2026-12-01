@@ -1,6 +1,7 @@
 import { includes } from 'lodash';
 
 import {
+  CLOSED_POLL_INTERVAL_MS,
   MARKET_CLOCK_FORMAT,
   MARKET_CLOSE_MINUTES,
   MARKET_HOLIDAYS,
@@ -8,6 +9,7 @@ import {
   MINUTES_PER_HOUR,
   MS_PER_DAY,
   MS_PER_MINUTE,
+  POLL_INTERVAL_MS,
 } from '../constants/Constants';
 import { Strings } from '../constants/Strings';
 import { MarketSession } from '../types/types';
@@ -70,3 +72,6 @@ export const getMarketSession = (now: number): MarketSession => {
 
   return toSession(nextDay, false);
 };
+
+export const getPollInterval = (now: number): number =>
+  getMarketSession(now).isOpen ? POLL_INTERVAL_MS : CLOSED_POLL_INTERVAL_MS;

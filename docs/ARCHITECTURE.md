@@ -20,7 +20,7 @@ Alpaca (free plan): latest IEX trade + consolidated previous close
 
 ## Request path
 
-- **Client:** polls every 3 s, times out after 8 s, passes React Query's cancel signal, checks `res.ok`, and validates the response.
+- **Client:** polls every 3 s (15 s while the market is closed), times out after 8 s, passes React Query's cancel signal, checks `res.ok`, and validates the response.
 - **CDN:** caches successful answers for 5 s, shared by all users; errors are never cached.
 - **Function:** GET only; validates the symbol before calling Alpaca; 5 s timeout; maps 404 to "not found", 429 to "rate limited", other failures to "server".
 - **% change:** against the official consolidated close of the last trading day before the trade's New York date (Alpaca's SIP daily bars). It is fetched once per symbol per day and kept in the function's memory; if it's unavailable, IEX's own close is used and the fallback is logged.

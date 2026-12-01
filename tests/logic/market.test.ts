@@ -1,4 +1,10 @@
-import { getMarketSession, toMarketDay } from '../../src/logic/market';
+import {
+  CLOSED_POLL_INTERVAL_MS,
+  POLL_INTERVAL_MS,
+  REQUEST_TIMEOUT_MS,
+  STALE_AFTER_MS,
+} from '../../src/constants/Constants';
+import { getMarketSession, getPollInterval, toMarketDay } from '../../src/logic/market';
 
 const utc = (month: number, day: number, hour: number, minute = 0) => Date.UTC(2026, month - 1, day, hour, minute);
 
@@ -35,5 +41,19 @@ describe('toMarketDay', () => {
     ["a daily bar's timestamp", Date.parse('2026-11-30T05:00:00Z'), Date.UTC(2026, 10, 30)],
   ])('%s', (_label, time, expected) => {
     expect(toMarketDay(time)).toBe(expected);
+  });
+});
+
+describe('getPollInterval', () => {
+  it.each([
+    ['during the session', utc(12, 1, 15), POLL_INTERVAL_MS],
+    ['after the close', utc(12, 1, 22), CLOSED_POLL_INTERVAL_MS],
+    ['on a Saturday', utc(12, 5, 12), CLOSED_POLL_INTERVAL_MS],
+  ])('%s', (_label, now, expected) => {
+    expect(getPollInterval(now)).toBe(expected);
+  });
+
+  it('polls often enough that a working row never turns stale between polls', () => {
+    expect(CLOSED_POLL_INTERVAL_MS + REQUEST_TIMEOUT_MS).toBeLessThan(STALE_AFTER_MS);
   });
 });

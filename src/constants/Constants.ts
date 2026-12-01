@@ -2,6 +2,7 @@ const MS_PER_SECOND = 1_000;
 
 export const PERCENT = 100;
 export const POLL_INTERVAL_MS = 3_000;
+export const CLOSED_POLL_INTERVAL_MS = 15_000;
 export const CDN_CACHE_SECONDS = 5;
 export const REQUEST_TIMEOUT_MS = 8_000;
 export const UPSTREAM_TIMEOUT_MS = 5_000;
