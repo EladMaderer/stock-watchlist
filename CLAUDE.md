@@ -66,7 +66,7 @@ Log each of these in `DECISIONS.md` in the first step, with the why and the trad
    - Why: a small team building mobile and web from one codebase, which is the reviewer's own situation. The UX can still differ per platform through `.native.tsx` / `.web.tsx` files, only where it should.
    - Trade-off: the web output renders `div`s instead of semantic HTML, some web behavior needs extra work, and heavy native libraries may not support web. The alternative was a monorepo with a shared TypeScript package plus a React web app and an Expo app: two fully native UIs, but every screen built twice.
    - **The README explains this decision in its own paragraph.**
-2. **API: Alpaca market data, free plan, IEX feed.** The snapshot endpoint gives the latest real-time IEX trade and the previous close (percent change is computed). 200 calls per minute. Replaced Finnhub, whose free quote refreshed only every ~22 s (decision 29). Check the current limits in their docs.
+2. **API: Alpaca market data, free plan, IEX feed.** The snapshot endpoint gives the latest real-time IEX trade and the previous close (percent change is computed). 200 calls per minute. Replaced Finnhub, whose free quote refreshed only every ~22 s (see DECISIONS.md). Check the current limits in their docs.
 3. **A Vercel serverless function proxies Alpaca and holds the API keys.** Web and Android both call it, so the keys never ship in an app bundle.
 4. **Prices refresh by polling with TanStack Query (`refetchInterval`),** paused when the app is in the background. WebSocket streaming goes in the README as the next step.
    - Why: a serverless function can't hold a long-lived socket, so a WebSocket would mean either putting the API keys in the app or running a separate relay server. Market data sockets also send trades only, so percent change would still need the REST snapshot. Polling meets "update automatically" and gets retries, caching and background pause from React Query.
@@ -234,15 +234,11 @@ Platform files (`StockRow.native.tsx` / `StockRow.web.tsx`) only where the UX re
 
 ## DECISIONS.md format
 
-One numbered entry per decision, added in the same step it's made:
+Keep it lean: it records the current state, not history. One short numbered entry per decision, in its group, added or updated in the same step it's made. When a decision changes, rewrite its entry:
 
 ```
-## 3. Vercel function as the API proxy
-- Context: the API keys can't ship inside a web bundle or an APK.
-- Options: A) call the market data API from the app  B) a small proxy function
-- Chose: B
-- Why: the key stays on the server; one URL for web and Android.
-- Trade-off: one more moving part to deploy.
+### 6. A Vercel function as the API proxy
+The keys stay on the server, and web and Android call one URL. Trade-off: one more piece to deploy.
 ```
 
 ## Before you call a step done
