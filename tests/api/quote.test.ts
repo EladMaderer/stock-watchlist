@@ -3,8 +3,11 @@
  */
 import handler from '../../api/quote';
 
-const finnhubOk = { c: 261.74, d: 2.29, dp: 0.8826, h: 263.31, l: 260.68, o: 261.07, pc: 259.45, t: 1764600000 };
-const finnhubUnknown = { c: 0, d: null, dp: null, h: 0, l: 0, o: 0, pc: 0, t: 0 };
+const alpacaSnapshot = {
+  symbol: 'AAPL',
+  latestTrade: { p: 350.71, t: '2026-12-01T16:16:36.357631507Z', x: 'V' },
+  prevDailyBar: { c: 352.57 },
+};
 
 const callQuote = (query: string, method = 'GET'): Promise<Response> =>
   handler.fetch(new Request(`https://test.local/api/quote${query}`, { method }));
@@ -12,7 +15,8 @@ const callQuote = (query: string, method = 'GET'): Promise<Response> =>
 let fetchMock: jest.SpyInstance;
 
 beforeEach(() => {
-  process.env.FINNHUB_API_KEY = 'test-key';
+  process.env.ALPACA_API_KEY_ID = 'test-key-id';
+  process.env.ALPACA_API_SECRET_KEY = 'test-secret';
   fetchMock = jest.spyOn(globalThis, 'fetch');
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -20,38 +24,40 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.restoreAllMocks();
-  delete process.env.FINNHUB_API_KEY;
+  delete process.env.ALPACA_API_KEY_ID;
+  delete process.env.ALPACA_API_SECRET_KEY;
 });
 
 describe('api/quote', () => {
   it('returns the quote with a CDN cache header', async () => {
-    fetchMock.mockResolvedValue(Response.json(finnhubOk));
+    fetchMock.mockResolvedValue(Response.json(alpacaSnapshot));
 
     const response = await callQuote('?symbol=AAPL');
+    const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=10');
-    expect(await response.json()).toEqual({
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=5');
+    expect(body).toEqual({
       symbol: 'AAPL',
-      price: 261.74,
-      changePercent: 0.8826,
-      quoteTime: 1764600000000,
+      price: 350.71,
+      changePercent: expect.any(Number),
+      quoteTime: Date.UTC(2026, 11, 1, 16, 16, 36, 357),
     });
   });
 
-  it('sends the key in a header, never in the URL', async () => {
-    fetchMock.mockResolvedValue(Response.json(finnhubOk));
+  it('asks for the IEX feed and sends the keys in headers, never in the URL', async () => {
+    fetchMock.mockResolvedValue(Response.json(alpacaSnapshot));
 
-    await callQuote('?symbol=AAPL');
+    await callQuote('?symbol=BRK.B');
 
     const [url, init] = fetchMock.mock.calls[0];
 
-    expect(String(url)).toBe('https://finnhub.io/api/v1/quote?symbol=AAPL');
-    expect(init.headers).toEqual({ 'X-Finnhub-Token': 'test-key' });
+    expect(String(url)).toBe('https://data.alpaca.markets/v2/stocks/BRK.B/snapshot?feed=iex');
+    expect(init.headers).toEqual({ 'APCA-API-KEY-ID': 'test-key-id', 'APCA-API-SECRET-KEY': 'test-secret' });
   });
 
   it.each(['', '?symbol=', '?symbol=aapl', '?symbol=TOOLONG', '?symbol=AAPL%3BDROP', '?other=AAPL'])(
-    'rejects %p with 400 and never calls Finnhub',
+    'rejects %p with 400 and never calls Alpaca',
     async (query) => {
       const response = await callQuote(query);
 
@@ -69,8 +75,8 @@ describe('api/quote', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('fails with 500 and logs when the key is missing', async () => {
-    delete process.env.FINNHUB_API_KEY;
+  it.each(['ALPACA_API_KEY_ID', 'ALPACA_API_SECRET_KEY'])('fails with 500 and logs when %s is missing', async (name) => {
+    delete process.env[name];
 
     const response = await callQuote('?symbol=AAPL');
 
@@ -79,22 +85,14 @@ describe('api/quote', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('maps a price of 0 to 404 not found', async () => {
-    fetchMock.mockResolvedValue(Response.json(finnhubUnknown));
-
-    const response = await callQuote('?symbol=XXXX');
-
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: 'notFound' });
-  });
-
   it.each([
-    [403, 403, 'notAvailable'],
+    [404, 404, 'notFound'],
     [429, 429, 'rateLimited'],
     [401, 502, 'server'],
+    [403, 502, 'server'],
     [500, 502, 'server'],
-  ])('maps Finnhub status %p to %p %p', async (upstreamStatus, status, reason) => {
-    fetchMock.mockResolvedValue(new Response(null, { status: upstreamStatus }));
+  ])('maps Alpaca status %p to %p %p', async (upstreamStatus, status, reason) => {
+    fetchMock.mockResolvedValue(Response.json({ message: 'upstream' }, { status: upstreamStatus }));
 
     const response = await callQuote('?symbol=AAPL');
 
@@ -104,7 +102,7 @@ describe('api/quote', () => {
 
   it.each([
     ['a non-JSON body', new Response('<html>')],
-    ['an unexpected shape', Response.json({ c: '261.74' })],
+    ['a snapshot without a latest trade', Response.json({ ...alpacaSnapshot, latestTrade: null })],
   ])('maps %s to 502 invalidResponse', async (_label, upstream) => {
     fetchMock.mockResolvedValue(upstream);
 
@@ -127,9 +125,9 @@ describe('api/quote', () => {
   });
 
   it.each([
-    ['a quote', Response.json(finnhubOk), '?symbol=AAPL'],
-    ['a not found error', Response.json(finnhubUnknown), '?symbol=XXXX'],
-    ['a validation error', Response.json(finnhubOk), '?symbol=bad'],
+    ['a quote', Response.json(alpacaSnapshot), '?symbol=AAPL'],
+    ['a not found error', Response.json({ message: 'no snapshot found for XXXX' }, { status: 404 }), '?symbol=XXXX'],
+    ['a validation error', Response.json(alpacaSnapshot), '?symbol=bad'],
   ])('allows any origin on %s, so the browser can read it', async (_label, upstream, query) => {
     fetchMock.mockResolvedValue(upstream);
 
@@ -139,7 +137,7 @@ describe('api/quote', () => {
   });
 
   it('does not let the CDN cache errors', async () => {
-    fetchMock.mockResolvedValue(Response.json(finnhubUnknown));
+    fetchMock.mockResolvedValue(Response.json({ message: 'no snapshot found for XXXX' }, { status: 404 }));
 
     const response = await callQuote('?symbol=XXXX');
 

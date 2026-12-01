@@ -40,7 +40,7 @@ yarn-error.*
 /ios
 /android
 
-# secrets: the Finnhub key lives only here and in Vercel settings
+# secrets: the Alpaca keys live only here and in Vercel settings
 .env
 
 # Vercel CLI

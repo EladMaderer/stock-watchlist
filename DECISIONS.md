@@ -15,6 +15,7 @@ One entry per decision, added in the step it was made.
 - Chose: A
 - Why: the quote endpoint returns last price, percent change and a timestamp in one call. The free plan allows 60 calls per minute (finnhub.io/pricing), plus a cap of 30 calls per second for all plans, and returns 429 above either (finnhub.io/docs/api, checked 2026-12-01). The key can be sent as an `X-Finnhub-Token` header, which keeps it out of URLs and logs. Alpha Vantage's free daily limit is too low for auto refresh.
 - Trade-off: the quote endpoint covers US stocks only (stated in the docs), so no TASE securities. One shared key means all users share one rate limit (see the poll interval decision).
+- Update (decision 29): replaced by Alpaca's IEX feed. Measured during market hours, Finnhub's free quote refreshed only every ~22 s, often with an unchanged price.
 
 ## 3. A Vercel serverless function proxies Finnhub
 - Context: the Finnhub key can't ship inside a web bundle or an APK.
@@ -22,6 +23,7 @@ One entry per decision, added in the step it was made.
 - Chose: B
 - Why: the key stays on the server, and web and Android call one URL.
 - Trade-off: one more moving part to deploy, and every client shares the key's rate limit.
+- Update (decision 29): the function now proxies Alpaca and holds its key pair (`ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`).
 
 ## 4. Polling with TanStack Query, not WebSocket streaming
 - Context: "prices update automatically".
@@ -100,6 +102,7 @@ One entry per decision, added in the step it was made.
 - Chose: A, with a short `s-maxage` cache on each response so Vercel's CDN shares it across clients.
 - Why: calls to Finnhub depend on how many different symbols are watched, not on how many people use the app, because the CDN serves the same cached response to everyone watching that symbol. One bad symbol fails only its own row. B's cache is keyed by the exact list, so users with different lists share nothing, and one slow symbol delays the whole response.
 - Trade-off: N small requests per poll per client (to the CDN, not to Finnhub), and a price can be up to one cache period plus one poll interval old.
+- Update (decision 29): with Alpaca the budget is 200 calls per minute and the CDN cache is 5 s; the per-symbol design is unchanged.
 
 ## 15. Poll and cache every 10 seconds, at most 8 symbols per list
 - Context: one Finnhub key, 60 calls per minute, shared by every client. With decision 14 each different symbol costs 60 / (cache seconds) calls per minute, however many people watch it.
@@ -107,6 +110,7 @@ One entry per decision, added in the step it was made.
 - Chose: B. `refetchInterval` 10 s, `s-maxage` 10 s, `MAX_SYMBOLS` 8, 6 default symbols.
 - Why: fresher prices (at most about 20 s old: one cache period plus one poll). The budget covers 10 different symbols at once across all users. The 6 defaults cost 36 calls per minute no matter how many people watch them, and one user alone uses at most 48. A was rejected because 6 defaults would fill the list and block "add" on first launch.
 - Trade-off: a group adding many different symbols at the same time can go over 60, and Finnhub answers 429. Affected rows show "Prices delayed. Retrying..." and recover with backoff. The reviewer alone and the demo video stay well under the limit. If 429s show up in practice, the fix is one constant (C).
+- Update (decision 29): Alpaca allows 200 calls per minute. Poll 3 s, CDN cache 5 s, so each symbol costs 12 calls per minute and the budget covers 16 different symbols at once; `MAX_SYMBOLS` is 12 (a full list costs 144). A price is at most about 8 s old.
 
 ## 16. Default watchlist: 6 US stocks
 - Context: the list needs at least 5 securities on first launch (decision 10), and Colmex's own market is Israeli.
@@ -135,6 +139,7 @@ One entry per decision, added in the step it was made.
 - Chose: B
 - Why: the user gets an accurate message ("isn't available on the free data plan" instead of "not found"), and the add form rejects it at once instead of adding a row that never loads.
 - Trade-off: one more reason to map and test.
+- Update (decision 29): removed. Alpaca has no equivalent of Finnhub's per-symbol 403; an unknown symbol is a 404, and 401/403 now mean a configuration problem (logged, returned as 502).
 
 ## 20. Local development calls the deployed API, with CORS open
 - Context: on Vercel the web app calls `/api/quote` on its own origin. Android has no origin, so it uses `EXPO_PUBLIC_API_BASE_URL` (the Vercel URL). Local web (`localhost:8081`) then calls Vercel cross-origin, which the browser blocks without a CORS header.
@@ -200,3 +205,12 @@ One entry per decision, added in the step it was made.
 - Why: removes most of our own delay at no API cost, and a tester can see the app working even when the source has not moved.
 - Trade-off: about 3x more requests to Vercel's CDN per open app (fine for a demo, worth watching on the free plan's monthly request allowance), and visible price changes are still bound by Finnhub's ~22 s snapshot.
 - B is the real fix, but it is not a replacement: Finnhub's free WebSocket allows 50 symbols and one connection per API key, and sends trades only (price, volume, time; no previous close or % change, nothing outside market hours). So it needs an always-on relay (one upstream socket fanned out to clients; Vercel functions can't hold sockets) alongside the REST quote for % change and closed-market snapshots. Listed first under "Next steps".
+- Update (decision 29): the data source changed instead. With real-time IEX trades the "Checked Xs ago" counter was removed (prices visibly move); the 3 s poll, seconds in "as of" and the price flash stay.
+
+## 29. Switch the price source from Finnhub to Alpaca (IEX, real-time)
+- Context: during market hours prices sometimes took 20-50 s to change on screen. Measured: Finnhub's free quote is a snapshot refreshed about every 22 s for all symbols at once, often with the same price. For a live trading watchlist that looks stuck, and no polling rate can fix a slow source.
+- Options: A) Alpaca's free market data (IEX exchange, real-time REST snapshot)  B) Finnhub's WebSocket through an always-on relay server  C) keep Finnhub and only label the delay
+- Chose: A
+- Why: measured over 60 s, AAPL's and TSLA's prices changed in 12 and 13 of 20 samples taken every 3 s, with trade times 0-5 s old. 200 calls per minute instead of 60. The architecture stays: same Vercel function, CDN cache, client, offline behavior and UI; only the upstream call and its parser changed. Unknown symbols are a clean 404. B needs a server that free hosts put to sleep when idle (cold starts exactly when a reviewer opens the link), one upstream connection per key, and still a REST call for the previous close.
+- Trade-off: IEX is one exchange (about 2-3% of US volume), so the last price and the previous close can differ by cents from consolidated (SIP) prices a broker shows; the UI says "IEX real-time". A paid SIP feed is the next step. The account needs a key pair (ID and secret), both server-side only.
+- Changes: `parseAlpacaSnapshot` replaces `parseFinnhubQuote` (latest trade price and time, change versus the previous daily close); `notAvailable` and the Finnhub enum and type were removed; CDN cache 5 s, `MAX_SYMBOLS` 12; "Checked Xs ago" removed.

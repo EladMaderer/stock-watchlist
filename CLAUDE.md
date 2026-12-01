@@ -66,10 +66,10 @@ Log each of these in `DECISIONS.md` in the first step, with the why and the trad
    - Why: a small team building mobile and web from one codebase, which is the reviewer's own situation. The UX can still differ per platform through `.native.tsx` / `.web.tsx` files, only where it should.
    - Trade-off: the web output renders `div`s instead of semantic HTML, some web behavior needs extra work, and heavy native libraries may not support web. The alternative was a monorepo with a shared TypeScript package plus a React web app and an Expo app: two fully native UIs, but every screen built twice.
    - **The README explains this decision in its own paragraph.**
-2. **API: Finnhub free tier.** Its quote endpoint gives price, percent change and a timestamp. Alpha Vantage's free daily limit is too low for auto refresh. Check the current limits in their docs.
-3. **A Vercel serverless function proxies Finnhub and holds the API key.** Web and Android both call it, so the key never ships in an app bundle.
+2. **API: Alpaca market data, free plan, IEX feed.** The snapshot endpoint gives the latest real-time IEX trade and the previous close (percent change is computed). 200 calls per minute. Replaced Finnhub, whose free quote refreshed only every ~22 s (decision 29). Check the current limits in their docs.
+3. **A Vercel serverless function proxies Alpaca and holds the API keys.** Web and Android both call it, so the keys never ship in an app bundle.
 4. **Prices refresh by polling with TanStack Query (`refetchInterval`),** paused when the app is in the background. WebSocket streaming goes in the README as the next step.
-   - Why: a serverless function can't hold a long-lived socket, so a WebSocket would mean either putting the Finnhub key in the app (it goes in the socket URL) or running a separate relay server. Finnhub's socket also sends trades only, so percent change would still need the REST quote. Polling meets "update automatically" and gets retries, caching and background pause from React Query.
+   - Why: a serverless function can't hold a long-lived socket, so a WebSocket would mean either putting the API keys in the app or running a separate relay server. Market data sockets also send trades only, so percent change would still need the REST snapshot. Polling meets "update automatically" and gets retries, caching and background pause from React Query.
    - Trade-off: prices can be up to one interval old, and calls are made even when nothing changed. Fine for a watchlist. A real trading screen would use a relay server: one upstream socket, fanned out to clients, rendered once per frame.
 5. **The watchlist (the symbols) is saved in AsyncStorage**, which uses localStorage on web.
    - Why: the data is tiny (up to ~20 symbols and one price snapshot, a few KB). AsyncStorage works on Android and web with no extra setup.
@@ -105,7 +105,7 @@ Present options, recommend, and wait. Don't decide these alone.
 ## TypeScript
 
 - Always TypeScript, strict mode. `.ts` / `.tsx` only.
-- No `any`. Outside data is `unknown` until checked: the Finnhub response, the proxy's response, and anything read from AsyncStorage. No non-null `!`: narrow instead. Check types with lodash predicates (`import { isString } from 'lodash'`), not `typeof`.
+- No `any`. Outside data is `unknown` until checked: the Alpaca response, the proxy's response, and anything read from AsyncStorage. No non-null `!`: narrow instead. Check types with lodash predicates (`import { isString } from 'lodash'`), not `typeof`.
 - `type` for everything (object shapes and unions), no `interface`. String `enum`s for union tags (no inline tag strings), in `src/constants/Enums.ts`. All types live in `src/types/`. Model state as a union:
 
 ```ts
@@ -140,7 +140,7 @@ type QuoteState =
 
 ```
 api/
-  quote.ts          Vercel function: validates the symbol, calls Finnhub with the server key
+  quote.ts          Vercel function: validates the symbol, calls Alpaca with the server keys
 src/
   types/            types.ts: the data shapes, written first
   constants/        Constants.ts, Strings.ts, Enums.ts, Api.ts (URLs, headers, params)
@@ -179,13 +179,13 @@ Platform files (`StockRow.native.tsx` / `StockRow.web.tsx`) only where the UX re
 - Pass React Query's `signal` to `fetch` so stale requests are cancelled.
 - Requests have a timeout. Slow network is an edge case to handle.
 - `encodeURIComponent` for symbols in URLs.
-- Validate every response before trusting it. Finnhub returns a 0 price for an unknown symbol: treat it as "not found".
+- Validate every response before trusting it. Alpaca answers an unknown symbol with 404: map it to "not found".
 - Android calls the absolute Vercel URL from `EXPO_PUBLIC_API_BASE_URL`. That value is not a secret.
 
 ### Security
 
-- Nothing secret in `EXPO_PUBLIC_*` variables: they end up in the app bundle. The Finnhub key lives only in `FINNHUB_API_KEY`, in Vercel's settings and in a local `.env` that is gitignored. Commit a `.env.example`.
-- The function is not an open proxy: GET only, one route, and the symbol is validated with a strict pattern before calling Finnhub.
+- Nothing secret in `EXPO_PUBLIC_*` variables: they end up in the app bundle. The Alpaca keys live only in `ALPACA_API_KEY_ID` and `ALPACA_API_SECRET_KEY`, in Vercel's settings and in a local `.env` that is gitignored. Commit a `.env.example`.
+- The function is not an open proxy: GET only, one route, and the symbol is validated with a strict pattern before calling Alpaca.
 - AsyncStorage: wrap access in `try`/`catch`, validate what you read back, and use a versioned key.
 
 ### Accessibility
@@ -238,8 +238,8 @@ One numbered entry per decision, added in the same step it's made:
 
 ```
 ## 3. Vercel function as the API proxy
-- Context: the Finnhub key can't ship inside a web bundle or an APK.
-- Options: A) call Finnhub from the app  B) a small proxy function
+- Context: the API keys can't ship inside a web bundle or an APK.
+- Options: A) call the market data API from the app  B) a small proxy function
 - Chose: B
 - Why: the key stays on the server; one URL for web and Android.
 - Trade-off: one more moving part to deploy.

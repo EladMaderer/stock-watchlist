@@ -13,7 +13,7 @@ Status: Done, In progress, Not started.
 |---|---|---|---|---|
 | F1 | At least 5 securities in the list | `DEFAULT_SYMBOLS` (6) in `src/constants/Constants.ts`, `WatchlistScreen` | Screen test renders the 6 defaults with prices; seen live on web and Android | Done |
 | F2 | Symbol, last price and % change on each row | `StockRow`; `formatPrice`, `formatPercent`, `getPriceDirection` in `src/logic/format.ts` | Format tables, `StockRow` and screen tests; seen live on web and Android | Done |
-| F3 | Data from a free external API | `api/quote.ts` (Vercel function, Finnhub), `src/api/fetchQuote.ts` | Function and client tests; live: 6 defaults 200, unknown 404, not on free plan 403, CDN MISS then HIT; real prices shown on web and Android | Done |
+| F3 | Data from a free external API | `api/quote.ts` (Vercel function, Alpaca free plan, real-time IEX feed), `src/logic/parseAlpacaSnapshot.ts`, `src/api/fetchQuote.ts` | Function, parser and client tests; live: defaults 200, unknown symbol 404, CDN MISS then HIT; real-time prices on web and Android (decision 29) | Done |
 | F4 | Prices update automatically | `quoteQueryOptions` (10 s `refetchInterval`), `useQuotes`, `setupQueryManagers` (pauses in background), `useRefreshQuotes` (pull to refresh) | `useQuotes` and `setupQueryManagers` tests; seen live on the Android emulator at market open (TSLA 418.03 to 415.51 within a minute); video in market hours | Done |
 | F5 | Add and remove securities | `addSymbol`, `removeSymbol`, `normalizeSymbol` in `src/logic/utils.ts`; `useWatchlist`, `useAddSymbol` in `src/hooks/` | Rule tables (invalid, duplicate, full list, immutability); hook tests (saved list, corrupt storage, API check before add, double submit); screen test (add, remove); persistence test; video | In progress |
 | F6 | Comfortable UX, adapted to each platform | `StockRow.android.tsx` (swipe to remove), `StockRow.tsx` (web button), `useConfirmExit` (Android back), `RefreshControl`, 640 px max width on web | Tests for the Android row, exit dialog and refresh; on the emulator: swipe, remove, add, back dialog, pull to refresh; desktop screenshot | Done |
@@ -50,7 +50,8 @@ TBD (slice 8)
 
 ## Next steps
 
-- Real-time prices: Finnhub's trade WebSocket through a small relay server, on top of the REST quote (decisions 4 and 28). The free REST quote is a ~22 s snapshot, so faster polling can't help.
+- Consolidated (SIP) prices instead of IEX-only, through a paid market data plan (decision 29).
+- Streaming instead of polling: a WebSocket relay server pushing trades to clients (decisions 4 and 29).
 - Honor the system "reduce motion" setting for the price flash.
 - Symbol autocomplete from a bundled list of popular US stocks (decision 26).
 - Early closes (13:00 half days) in the market hours, and a holiday table beyond 2027 (decision 25).

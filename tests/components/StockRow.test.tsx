@@ -42,7 +42,6 @@ describe('StockRow', () => {
 
   it.each([
     [QuoteErrorReason.NotFound, 'Not found'],
-    [QuoteErrorReason.NotAvailable, 'Not on the free plan'],
     [QuoteErrorReason.Server, 'Unavailable'],
     [QuoteErrorReason.Network, 'Unavailable'],
   ])('shows %p as %p', async (reason, message) => {

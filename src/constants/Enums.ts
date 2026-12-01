@@ -1,7 +1,6 @@
 export enum HttpStatus {
   Ok = 200,
   BadRequest = 400,
-  Forbidden = 403,
   NotFound = 404,
   MethodNotAllowed = 405,
   TooManyRequests = 429,
@@ -13,7 +12,6 @@ export enum HttpStatus {
 export enum QuoteErrorReason {
   InvalidSymbol = 'invalidSymbol',
   NotFound = 'notFound',
-  NotAvailable = 'notAvailable',
   RateLimited = 'rateLimited',
   Timeout = 'timeout',
   Network = 'network',
@@ -31,12 +29,6 @@ export enum ConnectionStatus {
   Online = 'online',
   Offline = 'offline',
   ApiFailing = 'apiFailing',
-}
-
-export enum FinnhubQuoteKind {
-  Quote = 'quote',
-  NotFound = 'notFound',
-  Invalid = 'invalid',
 }
 
 export enum AddSymbolError {

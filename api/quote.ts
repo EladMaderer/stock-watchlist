@@ -1,8 +1,9 @@
 import { Api } from '../src/constants/Api';
 import { UPSTREAM_TIMEOUT_MS } from '../src/constants/Constants';
-import { FinnhubQuoteKind, HttpStatus, QuoteErrorReason } from '../src/constants/Enums';
-import { parseFinnhubQuote } from '../src/logic/parseFinnhubQuote';
+import { HttpStatus, QuoteErrorReason } from '../src/constants/Enums';
+import { parseAlpacaSnapshot } from '../src/logic/parseAlpacaSnapshot';
 import { isValidSymbol, readJson } from '../src/logic/utils';
+import { AlpacaKeys } from '../src/types/types';
 
 const errorResponse = (status: HttpStatus, reason: QuoteErrorReason): Response =>
   Response.json({ error: reason }, { status });
@@ -10,13 +11,23 @@ const errorResponse = (status: HttpStatus, reason: QuoteErrorReason): Response =
 const isTimeout = (error: unknown): boolean =>
   error instanceof DOMException && error.name === Api.timeoutErrorName;
 
-const fetchFinnhub = (symbol: string, apiKey: string): Promise<Response> => {
-  const url = new URL(Api.finnhubQuoteUrl);
+const readAlpacaKeys = (): AlpacaKeys | null => {
+  const keyId = process.env.ALPACA_API_KEY_ID;
+  const secretKey = process.env.ALPACA_API_SECRET_KEY;
 
-  url.searchParams.set(Api.params.symbol, symbol);
+  return keyId && secretKey ? { keyId, secretKey } : null;
+};
+
+const fetchAlpacaSnapshot = (symbol: string, keys: AlpacaKeys): Promise<Response> => {
+  const url = new URL(Api.alpacaSnapshotUrl(symbol));
+
+  url.searchParams.set(Api.params.feed, Api.alpacaFeed);
 
   return fetch(url, {
-    headers: { [Api.headers.finnhubToken]: apiKey },
+    headers: {
+      [Api.headers.alpacaKeyId]: keys.keyId,
+      [Api.headers.alpacaSecretKey]: keys.secretKey,
+    },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
 };
@@ -35,10 +46,10 @@ const handleQuote = async (request: Request): Promise<Response> => {
     return errorResponse(HttpStatus.BadRequest, QuoteErrorReason.InvalidSymbol);
   }
 
-  const apiKey = process.env.FINNHUB_API_KEY;
+  const keys = readAlpacaKeys();
 
-  if (!apiKey) {
-    console.error(Api.logs.missingKey);
+  if (keys === null) {
+    console.error(Api.logs.missingKeys);
 
     return errorResponse(HttpStatus.InternalServerError, QuoteErrorReason.Server);
   }
@@ -46,7 +57,7 @@ const handleQuote = async (request: Request): Promise<Response> => {
   let upstream: Response;
 
   try {
-    upstream = await fetchFinnhub(symbol, apiKey);
+    upstream = await fetchAlpacaSnapshot(symbol, keys);
   } catch (error) {
     console.warn(Api.logs.upstreamFailed, symbol, error);
 
@@ -55,8 +66,8 @@ const handleQuote = async (request: Request): Promise<Response> => {
       : errorResponse(HttpStatus.BadGateway, QuoteErrorReason.Network);
   }
 
-  if (upstream.status === HttpStatus.Forbidden) {
-    return errorResponse(HttpStatus.Forbidden, QuoteErrorReason.NotAvailable);
+  if (upstream.status === HttpStatus.NotFound) {
+    return errorResponse(HttpStatus.NotFound, QuoteErrorReason.NotFound);
   }
 
   if (upstream.status === HttpStatus.TooManyRequests) {
@@ -71,19 +82,15 @@ const handleQuote = async (request: Request): Promise<Response> => {
     return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.Server);
   }
 
-  const raw = await readJson(upstream);
-  const result = parseFinnhubQuote(symbol, raw);
+  const quote = parseAlpacaSnapshot(symbol, await readJson(upstream));
 
-  switch (result.kind) {
-    case FinnhubQuoteKind.NotFound:
-      return errorResponse(HttpStatus.NotFound, QuoteErrorReason.NotFound);
-    case FinnhubQuoteKind.Invalid:
-      return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.InvalidResponse);
-    case FinnhubQuoteKind.Quote:
-      return Response.json(result.quote, {
-        headers: { [Api.headers.cacheControl]: Api.cacheControlValue },
-      });
+  if (quote === null) {
+    return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.InvalidResponse);
   }
+
+  return Response.json(quote, {
+    headers: { [Api.headers.cacheControl]: Api.cacheControlValue },
+  });
 };
 
 const handleWithCors = async (request: Request): Promise<Response> => {

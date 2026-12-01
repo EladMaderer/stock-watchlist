@@ -1,3 +1,4 @@
+import { MAX_SYMBOLS } from '../../src/constants/Constants';
 import { AddSymbolError, ConnectionStatus, QuoteErrorReason, QuoteStatus } from '../../src/constants/Enums';
 import {
   addSymbol,
@@ -18,6 +19,12 @@ import {
   toQuoteState,
 } from '../../src/logic/utils';
 import { QuoteQuerySnapshot } from '../../src/types/types';
+
+const LETTER_A = 65;
+
+// Valid one-letter symbols: A, B, C...
+const symbolsOfLength = (count: number): string[] =>
+  Array.from({ length: count }, (_, index) => String.fromCharCode(LETTER_A + index));
 
 describe('createQuoteError / getQuoteErrorReason', () => {
   it('round-trips every reason', () => {
@@ -110,7 +117,7 @@ describe('normalizeSymbol', () => {
 
 describe('addSymbol', () => {
   const six = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'TSLA'];
-  const full = [...six, 'META', 'NFLX'];
+  const full = symbolsOfLength(MAX_SYMBOLS);
 
   it('adds a normalized symbol at the end', () => {
     expect(addSymbol(six, ' meta ')).toEqual({ ok: true, symbol: 'META', symbols: [...six, 'META'] });
@@ -131,7 +138,7 @@ describe('addSymbol', () => {
     ['too long', six, 'TOOLONG', AddSymbolError.Invalid],
     ['already in the list', six, 'aapl', AddSymbolError.Duplicate],
     ['a full list', full, 'ORCL', AddSymbolError.ListFull],
-    ['a duplicate in a full list', full, 'AAPL', AddSymbolError.Duplicate],
+    ['a duplicate in a full list', full, 'a', AddSymbolError.Duplicate],
   ])('rejects %s', (_label, symbols, input, error) => {
     expect(addSymbol(symbols, input)).toEqual({ ok: false, error });
   });
@@ -170,7 +177,6 @@ describe('isRetryableError', () => {
     [QuoteErrorReason.Network, true],
     [QuoteErrorReason.InvalidResponse, true],
     [QuoteErrorReason.NotFound, false],
-    [QuoteErrorReason.NotAvailable, false],
     [QuoteErrorReason.InvalidSymbol, false],
   ])('%p -> %p', (reason, expected) => {
     expect(isRetryableError(createQuoteError(reason))).toBe(expected);
@@ -199,7 +205,7 @@ describe('parseWatchlist', () => {
     ['an empty list, which is a real choice', [], []],
     ['invalid entries dropped', ['AAPL', 'bad', 42, null, 'MSFT'], ['AAPL', 'MSFT']],
     ['duplicates removed', ['AAPL', 'AAPL', 'MSFT'], ['AAPL', 'MSFT']],
-    ['capped at the maximum', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'], ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']],
+    ['capped at the maximum', symbolsOfLength(MAX_SYMBOLS + 1), symbolsOfLength(MAX_SYMBOLS)],
     ['not an array', { symbols: ['AAPL'] }, null],
     ['nothing stored', null, null],
   ])('%s', (_label, raw, expected) => {

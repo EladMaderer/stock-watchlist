@@ -6,7 +6,6 @@ import {
   AddSymbolError,
   ConnectionStatus,
   EmptyReason,
-  FinnhubQuoteKind,
   QuoteErrorReason,
   QuoteStatus,
 } from '../constants/Enums';
@@ -23,11 +22,6 @@ export type QuoteState =
   | { status: QuoteStatus.Loading }
   | { status: QuoteStatus.Error; reason: QuoteErrorReason }
   | { status: QuoteStatus.Success; quote: Quote; isStale: boolean };
-
-export type FinnhubQuoteResult =
-  | { kind: FinnhubQuoteKind.Quote; quote: Quote }
-  | { kind: FinnhubQuoteKind.NotFound }
-  | { kind: FinnhubQuoteKind.Invalid };
 
 export type AddSymbolResult =
   | { ok: true; symbol: string; symbols: string[] }
@@ -108,4 +102,9 @@ export type RefreshQuotes = {
 export type PriceFlash = {
   upOpacity: Animated.Value;
   downOpacity: Animated.Value;
+};
+
+export type AlpacaKeys = {
+  keyId: string;
+  secretKey: string;
 };

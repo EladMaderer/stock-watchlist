@@ -1,7 +1,6 @@
 import { PriceDirection } from '../../src/constants/Enums';
 import {
   describeChange,
-  formatAgo,
   formatAsOf,
   formatPercent,
   formatPrice,
@@ -93,18 +92,3 @@ describe('formatTime and formatUpcoming (tests run in UTC)', () => {
   });
 });
 
-describe('formatAgo', () => {
-  const now = 1_000_000;
-
-  it.each([
-    ['just now', now, '0s ago'],
-    ['3 seconds', now - 3_000, '3s ago'],
-    ['rounds to the nearest second', now - 2_600, '3s ago'],
-    ['59 seconds', now - 59_000, '59s ago'],
-    ['a minute', now - 60_000, '1 min ago'],
-    ['five and a half minutes', now - 330_000, '5 min ago'],
-    ['a clock slightly behind the data', now + 500, '0s ago'],
-  ])('%s -> %p', (_label, time, expected) => {
-    expect(formatAgo(time, now)).toBe(expected);
-  });
-});

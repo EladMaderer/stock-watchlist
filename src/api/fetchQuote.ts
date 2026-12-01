@@ -7,7 +7,6 @@ import { Quote } from '../types/types';
 
 const REASON_BY_STATUS: Partial<Record<number, QuoteErrorReason>> = {
   [HttpStatus.BadRequest]: QuoteErrorReason.InvalidSymbol,
-  [HttpStatus.Forbidden]: QuoteErrorReason.NotAvailable,
   [HttpStatus.NotFound]: QuoteErrorReason.NotFound,
   [HttpStatus.TooManyRequests]: QuoteErrorReason.RateLimited,
   [HttpStatus.GatewayTimeout]: QuoteErrorReason.Timeout,

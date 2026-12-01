@@ -51,7 +51,7 @@ describe('fetchQuote', () => {
 
   it.each([
     [400, QuoteErrorReason.InvalidSymbol],
-    [403, QuoteErrorReason.NotAvailable],
+    [403, QuoteErrorReason.Server],
     [404, QuoteErrorReason.NotFound],
     [429, QuoteErrorReason.RateLimited],
     [504, QuoteErrorReason.Timeout],

@@ -30,7 +30,6 @@ const isQuoteErrorReason = (value: string): value is QuoteErrorReason =>
 const NON_RETRYABLE_REASONS: readonly QuoteErrorReason[] = [
   QuoteErrorReason.InvalidSymbol,
   QuoteErrorReason.NotFound,
-  QuoteErrorReason.NotAvailable,
 ];
 
 export const createQuoteError = (reason: QuoteErrorReason): Error => new Error(reason);

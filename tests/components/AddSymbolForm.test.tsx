@@ -66,9 +66,8 @@ describe('AddSymbolForm', () => {
   it.each<[AddFailure, string]>([
     [AddSymbolError.Invalid, 'Use 1 to 5 letters, like META.'],
     [AddSymbolError.Duplicate, 'That stock is already in your list.'],
-    [AddSymbolError.ListFull, "This demo tracks up to 8 stocks to stay within the free data plan's limits. Remove one to add another."],
+    [AddSymbolError.ListFull, "This demo tracks up to 12 stocks to stay within the free data plan's limits. Remove one to add another."],
     [QuoteErrorReason.NotFound, 'No stock found with that symbol.'],
-    [QuoteErrorReason.NotAvailable, "That stock isn't available on the free data plan."],
     [QuoteErrorReason.RateLimited, 'Too many requests right now. Try again in a minute.'],
     [QuoteErrorReason.Network, "Couldn't check that symbol. Try again."],
   ])('explains %p', async (error, message) => {

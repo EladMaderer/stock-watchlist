@@ -2,8 +2,6 @@ import { round } from 'lodash';
 
 import {
   MONTH_AND_DAY_FORMAT,
-  MS_PER_SECOND,
-  SECONDS_PER_MINUTE,
   TIME_OF_DAY_FORMAT,
   TIME_WITH_SECONDS_FORMAT,
   WEEKDAY_FORMAT,
@@ -84,11 +82,3 @@ export const formatTime = (time: number): string => timeOfDay.format(time);
 // For a moment within the coming week: "16:30" today, "Mon 16:30" otherwise.
 export const formatUpcoming = (time: number, now: number): string =>
   isSameLocalDay(time, now) ? timeOfDay.format(time) : `${weekday.format(time)} ${timeOfDay.format(time)}`;
-
-export const formatAgo = (time: number, now: number): string => {
-  const seconds = Math.max(0, Math.round((now - time) / MS_PER_SECOND));
-
-  return seconds < SECONDS_PER_MINUTE
-    ? Strings.ago.seconds(seconds)
-    : Strings.ago.minutes(Math.floor(seconds / SECONDS_PER_MINUTE));
-};

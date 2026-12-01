@@ -17,7 +17,7 @@ import { useNow } from '../hooks/useNow';
 import { useQuotes } from '../hooks/useQuotes';
 import { useRefreshQuotes } from '../hooks/useRefreshQuotes';
 import { useWatchlist } from '../hooks/useWatchlist';
-import { formatAgo, formatTime } from '../logic/format';
+import { formatTime } from '../logic/format';
 import { getMarketSession } from '../logic/market';
 
 const NO_SYMBOLS: string[] = [];
@@ -82,11 +82,7 @@ export const WatchlistScreen = () => {
         <Text style={styles.subtitle}>
           {Strings.market.hours(formatTime(session.opensAt), formatTime(session.closesAt))}
         </Text>
-        <Text style={styles.subtitle}>
-          {lastUpdatedAt === null
-            ? Strings.header.subtitle
-            : Strings.header.checkedAgo(formatAgo(lastUpdatedAt, now))}
-        </Text>
+        <Text style={styles.subtitle}>{Strings.header.subtitle}</Text>
       </View>
 
       <ConnectionBanner status={status} lastUpdatedAt={lastUpdatedAt} now={now} />

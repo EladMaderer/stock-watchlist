@@ -38,7 +38,6 @@ export const Strings = {
     errors: {
       [QuoteErrorReason.InvalidSymbol]: 'Invalid symbol',
       [QuoteErrorReason.NotFound]: 'Not found',
-      [QuoteErrorReason.NotAvailable]: 'Not on the free plan',
       [QuoteErrorReason.RateLimited]: 'Unavailable',
       [QuoteErrorReason.Timeout]: 'Unavailable',
       [QuoteErrorReason.Network]: 'Unavailable',
@@ -58,7 +57,6 @@ export const Strings = {
       [AddSymbolError.ListFull]: `This demo tracks up to ${MAX_SYMBOLS} stocks to stay within the free data plan's limits. Remove one to add another.`,
       [QuoteErrorReason.InvalidSymbol]: 'Use 1 to 5 letters, like META.',
       [QuoteErrorReason.NotFound]: 'No stock found with that symbol.',
-      [QuoteErrorReason.NotAvailable]: "That stock isn't available on the free data plan.",
       [QuoteErrorReason.RateLimited]: 'Too many requests right now. Try again in a minute.',
       [QuoteErrorReason.Timeout]: "Couldn't check that symbol. Try again.",
       [QuoteErrorReason.Network]: "Couldn't check that symbol. Try again.",
@@ -68,12 +66,7 @@ export const Strings = {
   },
   header: {
     title: 'Watchlist',
-    subtitle: 'US stocks',
-    checkedAgo: (ago: string) => `US stocks · Checked ${ago}`,
-  },
-  ago: {
-    seconds: (seconds: number) => `${seconds}s ago`,
-    minutes: (minutes: number) => `${minutes} min ago`,
+    subtitle: 'US stocks · IEX real-time',
   },
   market: {
     open: (closesAt: string) => `Market open · closes ${closesAt}`,

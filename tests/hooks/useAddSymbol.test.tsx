@@ -70,7 +70,7 @@ describe('useAddSymbol', () => {
 
   it.each([
     [QuoteErrorReason.NotFound],
-    [QuoteErrorReason.NotAvailable],
+    [QuoteErrorReason.RateLimited],
     [QuoteErrorReason.Network],
   ])('does not add when the API answers %p, and fails fast', async (reason) => {
     fetchQuoteMock.mockRejectedValue(createQuoteError(reason));
