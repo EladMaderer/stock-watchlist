@@ -1,7 +1,8 @@
-import { AddSymbolError, QuoteErrorReason, QuoteStatus } from '../../src/constants/Enums';
+import { AddSymbolError, ConnectionStatus, QuoteErrorReason, QuoteStatus } from '../../src/constants/Enums';
 import {
   addSymbol,
   createQuoteError,
+  getConnectionStatus,
   getQuoteErrorReason,
   isFiniteNumber,
   isRecord,
@@ -264,5 +265,16 @@ describe('toQuotesView', () => {
     ['paused while offline, which is the offline banner instead', [snapshot({ failureCount: 1, failureReason: serverError, isPaused: true })], false],
   ])('isApiFailing with %s', (_label, results, expected) => {
     expect(toQuotesView(['AAPL'], results, NOW).isApiFailing).toBe(expected);
+  });
+});
+
+describe('getConnectionStatus', () => {
+  it.each([
+    [true, false, ConnectionStatus.Online],
+    [true, true, ConnectionStatus.ApiFailing],
+    [false, false, ConnectionStatus.Offline],
+    [false, true, ConnectionStatus.Offline],
+  ])('online %p, API failing %p -> %p', (isOnline, isApiFailing, expected) => {
+    expect(getConnectionStatus(isOnline, isApiFailing)).toBe(expected);
   });
 });

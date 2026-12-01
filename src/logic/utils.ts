@@ -13,7 +13,7 @@ import {
   zipObject,
 } from 'lodash';
 import { MAX_SYMBOLS, STALE_AFTER_MS } from '../constants/Constants';
-import { AddSymbolError, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
+import { AddSymbolError, ConnectionStatus, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
 import { AddSymbolResult, QuoteQuerySnapshot, QuotesView, QuoteState } from '../types/types';
 
 const SYMBOL_PATTERN = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/;
@@ -131,4 +131,12 @@ export const toQuotesView = (symbols: string[], results: QuoteQuerySnapshot[], n
     lastUpdatedAt: max(updateTimes) ?? null,
     isApiFailing: some(results, isFailingRecoverably),
   };
+};
+
+export const getConnectionStatus = (isOnline: boolean, isApiFailing: boolean): ConnectionStatus => {
+  if (!isOnline) {
+    return ConnectionStatus.Offline;
+  }
+
+  return isApiFailing ? ConnectionStatus.ApiFailing : ConnectionStatus.Online;
 };

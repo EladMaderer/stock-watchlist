@@ -41,3 +41,12 @@ export type QuotesView = {
   lastUpdatedAt: number | null;
   isApiFailing: boolean;
 };
+
+export type AddFailure = AddSymbolError | QuoteErrorReason;
+
+export type AddSymbolForm = {
+  submit: (input: string) => Promise<boolean>;
+  isChecking: boolean;
+  error: AddFailure | null;
+  clearError: () => void;
+};
