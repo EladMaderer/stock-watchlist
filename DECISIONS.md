@@ -134,3 +134,10 @@ One entry per decision, added in the step it was made.
 - Chose: B
 - Why: the user gets an accurate message ("isn't available on the free data plan" instead of "not found"), and the add form rejects it at once instead of adding a row that never loads.
 - Trade-off: one more reason to map and test.
+
+## 20. Local development calls the deployed API, with CORS open
+- Context: on Vercel the web app calls `/api/quote` on its own origin. Android has no origin, so it uses `EXPO_PUBLIC_API_BASE_URL` (the Vercel URL). Local web (`localhost:8081`) then calls Vercel cross-origin, which the browser blocks without a CORS header.
+- Options: A) `Access-Control-Allow-Origin: *` on every response  B) `vercel dev` to run the function locally  C) a dev-only proxy in Metro's config
+- Chose: A, set once around the whole handler so error responses carry it too (otherwise the browser hides a 404 or 429 from the app).
+- Why: one header, the same setup for local web and Android, nothing extra to run. CORS only restricts browsers, so limiting it to localhost would add no protection: curl and servers can already call the API. What protects it is GET only, strict symbol validation, the server-side key and the CDN cache.
+- Trade-off: other sites' JavaScript can call our API and use the shared Finnhub budget. Local development uses the production API.

@@ -82,4 +82,12 @@ const handleQuote = async (request: Request): Promise<Response> => {
   }
 };
 
-export default { fetch: handleQuote };
+const handleWithCors = async (request: Request): Promise<Response> => {
+  const response = await handleQuote(request);
+
+  response.headers.set(Api.headers.allowOrigin, Api.anyOrigin);
+
+  return response;
+};
+
+export default { fetch: handleWithCors };

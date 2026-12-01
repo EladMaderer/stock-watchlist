@@ -125,6 +125,18 @@ describe('api/quote', () => {
     expect(await response.json()).toEqual({ error: reason });
   });
 
+  it.each([
+    ['a quote', Response.json(finnhubOk), '?symbol=AAPL'],
+    ['a not found error', Response.json(finnhubUnknown), '?symbol=XXXX'],
+    ['a validation error', Response.json(finnhubOk), '?symbol=bad'],
+  ])('allows any origin on %s, so the browser can read it', async (_label, upstream, query) => {
+    fetchMock.mockResolvedValue(upstream);
+
+    const response = await callQuote(query);
+
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
   it('does not let the CDN cache errors', async () => {
     fetchMock.mockResolvedValue(Response.json(finnhubUnknown));
 

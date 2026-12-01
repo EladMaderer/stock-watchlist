@@ -13,9 +13,11 @@ export const Api = {
   },
   headers: {
     allow: 'Allow',
+    allowOrigin: 'Access-Control-Allow-Origin',
     cacheControl: 'Cache-Control',
     finnhubToken: 'X-Finnhub-Token',
   },
+  anyOrigin: '*',
   cacheControlValue: `public, max-age=0, s-maxage=${CDN_CACHE_SECONDS}`,
   timeoutErrorName: 'TimeoutError',
   logs: {
