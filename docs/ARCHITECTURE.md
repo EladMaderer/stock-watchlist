@@ -23,7 +23,7 @@ Alpaca (free plan): latest IEX trade + consolidated previous close
 - **Client:** polls every 3 s (15 s while the market is closed), times out after 8 s, passes React Query's cancel signal, checks `res.ok`, and validates the response.
 - **CDN:** caches successful answers for 5 s, shared by all users; errors are never cached.
 - **Function:** GET only; validates the symbol before calling Alpaca; 5 s timeout; maps 404 to "not found", 429 to "rate limited", other failures to "server".
-- **% change:** against the official consolidated close of the last trading day before the trade's New York date (Alpaca's SIP daily bars). It is fetched once per symbol per day and kept in the function's memory; if it's unavailable, IEX's own close is used and the fallback is logged.
+- **% change:** against the official consolidated close of the last trading day before the trade's New York date (Alpaca's SIP daily bars). It is fetched once per symbol per day by each warm function instance and kept in its memory (a cold start or a parallel instance fetches it again); if it's unavailable, IEX's own close is used and the fallback is logged.
 - **Retries:** up to 3 with backoff, only for errors that can recover (server, rate limit, timeout, network).
 - **Budget:** Alpaca allows 200 calls a minute; each symbol costs at most 12, so 16 different symbols fit at once, and a list is capped at 12. A price is at most about 8 s old.
 
@@ -56,4 +56,4 @@ Alpaca (free plan): latest IEX trade + consolidated previous close
 
 ## Testing
 
-281 Jest tests in `tests/`, mirroring `src/` and `api/`: tables for the pure logic, the function and client with `fetch` mocked, hooks against official AsyncStorage and NetInfo mocks, and components and the screen queried the way a user sees them. Tests never hit the network. The app was also checked on the Android emulator with the network really switched off.
+300+ Jest tests in `tests/`, mirroring `src/` and `api/`: tables for the pure logic, the function and client with `fetch` mocked, hooks against official AsyncStorage and NetInfo mocks, and components and the screen queried the way a user sees them. Tests never hit the network. The app was also checked on the Android emulator with the network really switched off.
