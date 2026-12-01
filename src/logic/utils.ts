@@ -1,7 +1,20 @@
-import { includes, isArray, isFinite, isNumber, isPlainObject, isString, take, uniq, without } from 'lodash';
+import {
+  includes,
+  isArray,
+  isFinite,
+  isNumber,
+  isPlainObject,
+  isString,
+  max,
+  some,
+  take,
+  uniq,
+  without,
+  zipObject,
+} from 'lodash';
 import { MAX_SYMBOLS, STALE_AFTER_MS } from '../constants/Constants';
-import { AddSymbolError, QuoteErrorReason } from '../constants/Enums';
-import { AddSymbolResult } from '../types/types';
+import { AddSymbolError, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
+import { AddSymbolResult, QuoteQuerySnapshot, QuotesView, QuoteState } from '../types/types';
 
 const SYMBOL_PATTERN = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/;
 
@@ -84,4 +97,38 @@ export const parseWatchlist = (raw: unknown): string[] | null => {
   const symbols = raw.filter((item): item is string => isString(item) && isValidSymbol(item));
 
   return take(uniq(symbols), MAX_SYMBOLS);
+};
+
+export const toQuoteState = (result: QuoteQuerySnapshot, now: number): QuoteState => {
+  if (result.data !== undefined) {
+    const isRefreshFailing = result.isError || result.failureCount > 0;
+
+    return {
+      status: QuoteStatus.Success,
+      quote: result.data,
+      isStale: isRefreshFailing || result.isPaused || isStale(result.dataUpdatedAt, now),
+    };
+  }
+
+  if (result.isError) {
+    return { status: QuoteStatus.Error, reason: getQuoteErrorReason(result.error) ?? QuoteErrorReason.Server };
+  }
+
+  return { status: QuoteStatus.Loading };
+};
+
+const isFailingRecoverably = (result: QuoteQuerySnapshot): boolean =>
+  result.failureCount > 0 && !result.isPaused && isRetryableError(result.failureReason);
+
+export const toQuotesView = (symbols: string[], results: QuoteQuerySnapshot[], now: number): QuotesView => {
+  const updateTimes = results.filter((result) => result.data !== undefined).map((result) => result.dataUpdatedAt);
+
+  return {
+    states: zipObject(
+      symbols,
+      results.map((result) => toQuoteState(result, now)),
+    ),
+    lastUpdatedAt: max(updateTimes) ?? null,
+    isApiFailing: some(results, isFailingRecoverably),
+  };
 };

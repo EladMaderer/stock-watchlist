@@ -1,3 +1,5 @@
+import { UseQueryResult } from '@tanstack/react-query';
+
 import { AddSymbolError, FinnhubQuoteKind, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
 
 export type Quote = {
@@ -27,4 +29,15 @@ export type Watchlist = {
   symbols: string[] | null;
   add: (symbol: string) => void;
   remove: (symbol: string) => void;
+};
+
+export type QuoteQuerySnapshot = Pick<
+  UseQueryResult<Quote, Error>,
+  'data' | 'dataUpdatedAt' | 'error' | 'isError' | 'isPaused' | 'failureCount' | 'failureReason'
+>;
+
+export type QuotesView = {
+  states: Record<string, QuoteState>;
+  lastUpdatedAt: number | null;
+  isApiFailing: boolean;
 };

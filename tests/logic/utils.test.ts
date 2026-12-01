@@ -1,4 +1,4 @@
-import { AddSymbolError, QuoteErrorReason } from '../../src/constants/Enums';
+import { AddSymbolError, QuoteErrorReason, QuoteStatus } from '../../src/constants/Enums';
 import {
   addSymbol,
   createQuoteError,
@@ -13,7 +13,10 @@ import {
   parseWatchlist,
   readJson,
   removeSymbol,
+  toQuotesView,
+  toQuoteState,
 } from '../../src/logic/utils';
+import { QuoteQuerySnapshot } from '../../src/types/types';
 
 describe('createQuoteError / getQuoteErrorReason', () => {
   it('round-trips every reason', () => {
@@ -200,5 +203,66 @@ describe('parseWatchlist', () => {
     ['nothing stored', null, null],
   ])('%s', (_label, raw, expected) => {
     expect(parseWatchlist(raw)).toEqual(expected);
+  });
+});
+
+const NOW = 1_000_000;
+const quote = { symbol: 'AAPL', price: 261.74, changePercent: 0.88, quoteTime: NOW - 60_000 };
+
+const snapshot = (overrides: Partial<QuoteQuerySnapshot> = {}): QuoteQuerySnapshot => ({
+  data: undefined,
+  dataUpdatedAt: 0,
+  error: null,
+  isError: false,
+  isPaused: false,
+  failureCount: 0,
+  failureReason: null,
+  ...overrides,
+});
+
+const fresh = { data: quote, dataUpdatedAt: NOW - 5_000 };
+const serverError = createQuoteError(QuoteErrorReason.Server);
+
+describe('toQuoteState', () => {
+  it.each([
+    ['nothing yet', snapshot(), { status: QuoteStatus.Loading }],
+    ['offline with nothing yet', snapshot({ isPaused: true }), { status: QuoteStatus.Loading }],
+    ['a fresh quote', snapshot(fresh), { status: QuoteStatus.Success, quote, isStale: false }],
+    ['a quote older than 30 s', snapshot({ data: quote, dataUpdatedAt: NOW - 31_000 }), { status: QuoteStatus.Success, quote, isStale: true }],
+    ['a quote while offline', snapshot({ ...fresh, isPaused: true }), { status: QuoteStatus.Success, quote, isStale: true }],
+    ['a quote whose refresh is retrying', snapshot({ ...fresh, failureCount: 1, failureReason: serverError }), { status: QuoteStatus.Success, quote, isStale: true }],
+    ['a quote whose refresh failed', snapshot({ ...fresh, isError: true, error: serverError }), { status: QuoteStatus.Success, quote, isStale: true }],
+    ['no quote and not found', snapshot({ isError: true, error: createQuoteError(QuoteErrorReason.NotFound) }), { status: QuoteStatus.Error, reason: QuoteErrorReason.NotFound }],
+    ['no quote and an unknown error', snapshot({ isError: true, error: new Error('boom') }), { status: QuoteStatus.Error, reason: QuoteErrorReason.Server }],
+  ])('%s', (_label, result, expected) => {
+    expect(toQuoteState(result, NOW)).toEqual(expected);
+  });
+});
+
+describe('toQuotesView', () => {
+  it('keys each state by its symbol', () => {
+    const view = toQuotesView(['AAPL', 'MSFT'], [snapshot(fresh), snapshot()], NOW);
+
+    expect(view.states).toEqual({
+      AAPL: { status: QuoteStatus.Success, quote, isStale: false },
+      MSFT: { status: QuoteStatus.Loading },
+    });
+  });
+
+  it.each([
+    ['no quotes', [snapshot(), snapshot()], null],
+    ['the newest update time', [snapshot({ data: quote, dataUpdatedAt: 100 }), snapshot({ data: quote, dataUpdatedAt: 300 })], 300],
+  ])('lastUpdatedAt with %s', (_label, results, expected) => {
+    expect(toQuotesView(['A', 'B'], results, NOW).lastUpdatedAt).toBe(expected);
+  });
+
+  it.each([
+    ['everything fine', [snapshot(fresh)], false],
+    ['a recoverable failure', [snapshot({ failureCount: 1, failureReason: serverError })], true],
+    ['a rate limit', [snapshot({ failureCount: 2, failureReason: createQuoteError(QuoteErrorReason.RateLimited) })], true],
+    ['a symbol not found, which is not an API problem', [snapshot({ failureCount: 1, failureReason: createQuoteError(QuoteErrorReason.NotFound) })], false],
+    ['paused while offline, which is the offline banner instead', [snapshot({ failureCount: 1, failureReason: serverError, isPaused: true })], false],
+  ])('isApiFailing with %s', (_label, results, expected) => {
+    expect(toQuotesView(['AAPL'], results, NOW).isApiFailing).toBe(expected);
   });
 });
