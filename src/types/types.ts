@@ -1,4 +1,4 @@
-import { FinnhubQuoteKind, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
+import { AddSymbolError, FinnhubQuoteKind, QuoteErrorReason, QuoteStatus } from '../constants/Enums';
 
 export type Quote = {
   symbol: string;
@@ -17,3 +17,7 @@ export type FinnhubQuoteResult =
   | { kind: FinnhubQuoteKind.Quote; quote: Quote }
   | { kind: FinnhubQuoteKind.NotFound }
   | { kind: FinnhubQuoteKind.Invalid };
+
+export type AddSymbolResult =
+  | { ok: true; symbol: string; symbols: string[] }
+  | { ok: false; error: AddSymbolError };

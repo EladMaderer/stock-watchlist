@@ -1,5 +1,7 @@
-import { includes, isFinite, isNumber, isPlainObject } from 'lodash';
-import { QuoteErrorReason } from '../constants/Enums';
+import { includes, isFinite, isNumber, isPlainObject, without } from 'lodash';
+import { MAX_SYMBOLS, STALE_AFTER_MS } from '../constants/Constants';
+import { AddSymbolError, QuoteErrorReason } from '../constants/Enums';
+import { AddSymbolResult } from '../types/types';
 
 const SYMBOL_PATTERN = /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/;
 
@@ -24,3 +26,27 @@ export const readJson = async (response: Response): Promise<unknown> => {
     return null;
   }
 };
+
+export const normalizeSymbol = (input: string): string => input.trim().toUpperCase();
+
+export const addSymbol = (symbols: readonly string[], input: string): AddSymbolResult => {
+  const symbol = normalizeSymbol(input);
+
+  if (!isValidSymbol(symbol)) {
+    return { ok: false, error: AddSymbolError.Invalid };
+  }
+
+  if (includes(symbols, symbol)) {
+    return { ok: false, error: AddSymbolError.Duplicate };
+  }
+
+  if (symbols.length >= MAX_SYMBOLS) {
+    return { ok: false, error: AddSymbolError.ListFull };
+  }
+
+  return { ok: true, symbol, symbols: [...symbols, symbol] };
+};
+
+export const removeSymbol = (symbols: readonly string[], symbol: string): string[] => without(symbols, symbol);
+
+export const isStale = (lastUpdatedAt: number, now: number): boolean => now - lastUpdatedAt > STALE_AFTER_MS;

@@ -38,3 +38,15 @@ export enum FinnhubQuoteKind {
   NotFound = 'notFound',
   Invalid = 'invalid',
 }
+
+export enum AddSymbolError {
+  Invalid = 'invalid',
+  Duplicate = 'duplicate',
+  ListFull = 'listFull',
+}
+
+export enum PriceDirection {
+  Up = 'up',
+  Down = 'down',
+  Flat = 'flat',
+}

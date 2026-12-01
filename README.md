@@ -12,10 +12,10 @@ Status: Done, In progress, Not started.
 | # | Requirement | Where in code | How verified | Status |
 |---|---|---|---|---|
 | F1 | At least 5 securities in the list | `DEFAULT_SYMBOLS` in `src/constants/Constants.ts` | Screen test renders at least 5 rows; live link | In progress |
-| F2 | Symbol, last price and % change on each row | TBD | Format table tests, `StockRow` test, screen test; live link | Not started |
+| F2 | Symbol, last price and % change on each row | `formatPrice`, `formatPercent`, `getPriceDirection` in `src/logic/format.ts` | Format table tests (rounding, sign, arrow, flat); `StockRow` test, screen test; live link | In progress |
 | F3 | Data from a free external API | `api/quote.ts` (Vercel function, Finnhub), `src/api/fetchQuote.ts` | Function tests (validation, every status, key in header, CDN header, CORS); client tests (timeout, cancel, every reason); live: 6 defaults 200, unknown 404, not on free plan 403, CDN MISS then HIT | In progress |
 | F4 | Prices update automatically | TBD | Polling test; video in market hours | Not started |
-| F5 | Add and remove securities | TBD | Screen test (add, remove); persistence test; video | Not started |
+| F5 | Add and remove securities | `addSymbol`, `removeSymbol`, `normalizeSymbol` in `src/logic/utils.ts` | Rule tables (invalid, duplicate, full list, immutability); screen test (add, remove); persistence test; video | In progress |
 | F6 | Comfortable UX, adapted to each platform | TBD | Video (swipe, pull to refresh); live link (delete button) | Not started |
 | D1 | Git repository | this repo | Fresh clone passes `npm ci && npm test` | In progress |
 | D2 | Working web link | `vercel.json`, `api/` | Spike deployed and checked with curl and headless Chrome; final check in a private window at the audit | In progress |

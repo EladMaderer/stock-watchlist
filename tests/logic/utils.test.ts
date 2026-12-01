@@ -1,11 +1,15 @@
-import { QuoteErrorReason } from '../../src/constants/Enums';
+import { AddSymbolError, QuoteErrorReason } from '../../src/constants/Enums';
 import {
+  addSymbol,
   createQuoteError,
   getQuoteErrorReason,
   isFiniteNumber,
   isRecord,
+  isStale,
   isValidSymbol,
+  normalizeSymbol,
   readJson,
+  removeSymbol,
 } from '../../src/logic/utils';
 
 describe('createQuoteError / getQuoteErrorReason', () => {
@@ -83,5 +87,70 @@ describe('readJson', () => {
     ['an empty body', ''],
   ])('returns null for %s', async (_label, body) => {
     expect(await readJson(new Response(body))).toBeNull();
+  });
+});
+
+describe('normalizeSymbol', () => {
+  it.each([
+    ['aapl', 'AAPL'],
+    ['  msft ', 'MSFT'],
+    ['brk.b', 'BRK.B'],
+    ['', ''],
+  ])('%p -> %p', (input, expected) => {
+    expect(normalizeSymbol(input)).toBe(expected);
+  });
+});
+
+describe('addSymbol', () => {
+  const six = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'TSLA'];
+  const full = [...six, 'META', 'NFLX'];
+
+  it('adds a normalized symbol at the end', () => {
+    expect(addSymbol(six, ' meta ')).toEqual({ ok: true, symbol: 'META', symbols: [...six, 'META'] });
+  });
+
+  it('does not change the input list', () => {
+    const list = ['AAPL'];
+
+    addSymbol(list, 'MSFT');
+
+    expect(list).toEqual(['AAPL']);
+  });
+
+  it.each([
+    ['empty input', six, '', AddSymbolError.Invalid],
+    ['spaces only', six, '   ', AddSymbolError.Invalid],
+    ['digits', six, '1234', AddSymbolError.Invalid],
+    ['too long', six, 'TOOLONG', AddSymbolError.Invalid],
+    ['already in the list', six, 'aapl', AddSymbolError.Duplicate],
+    ['a full list', full, 'ORCL', AddSymbolError.ListFull],
+    ['a duplicate in a full list', full, 'AAPL', AddSymbolError.Duplicate],
+  ])('rejects %s', (_label, symbols, input, error) => {
+    expect(addSymbol(symbols, input)).toEqual({ ok: false, error });
+  });
+});
+
+describe('removeSymbol', () => {
+  it.each([
+    [['AAPL', 'MSFT', 'NVDA'], 'MSFT', ['AAPL', 'NVDA']],
+    [['AAPL'], 'AAPL', []],
+    [['AAPL', 'MSFT'], 'TSLA', ['AAPL', 'MSFT']],
+    [[], 'AAPL', []],
+  ])('%p minus %p -> %p', (symbols, symbol, expected) => {
+    expect(removeSymbol(symbols, symbol)).toEqual(expected);
+  });
+});
+
+describe('isStale', () => {
+  const now = 1_000_000;
+
+  it.each([
+    ['just updated', now, false],
+    ['updated 10 s ago', now - 10_000, false],
+    ['exactly at the limit', now - 30_000, false],
+    ['just past the limit', now - 30_001, true],
+    ['updated a minute ago', now - 60_000, true],
+  ])('%s -> %p', (_label, lastUpdatedAt, expected) => {
+    expect(isStale(lastUpdatedAt, now)).toBe(expected);
   });
 });
