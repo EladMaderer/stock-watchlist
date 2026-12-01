@@ -1,4 +1,5 @@
 import { UseQueryResult } from '@tanstack/react-query';
+import { ReactNode } from 'react';
 
 import {
   AddSymbolError,
@@ -58,6 +59,13 @@ export type AddSymbolForm = {
   clearError: () => void;
 };
 
+export type StockRowContentProps = {
+  symbol: string;
+  state: QuoteState;
+  now: number;
+  trailing?: ReactNode;
+};
+
 export type StockRowProps = {
   symbol: string;
   state: QuoteState;
@@ -89,4 +97,9 @@ export type MarketSession = {
 export type MarketPillProps = {
   session: MarketSession;
   now: number;
+};
+
+export type RefreshQuotes = {
+  isRefreshing: boolean;
+  refresh: () => Promise<void>;
 };

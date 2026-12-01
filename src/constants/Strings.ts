@@ -6,6 +6,13 @@ export const Strings = {
   storage: {
     saveFailed: 'Could not save the watchlist',
   },
+  exitDialog: {
+    backPressEvent: 'hardwareBackPress',
+    title: 'Exit Stock Watchlist?',
+    message: 'Your watchlist is saved.',
+    cancel: 'Cancel',
+    exit: 'Exit',
+  },
   appState: {
     changeEvent: 'change',
     active: 'active',
@@ -27,6 +34,7 @@ export const Strings = {
     asOf: 'as of',
     remove: 'Remove',
     removeIcon: '✕',
+    removeActionName: 'remove',
     errors: {
       [QuoteErrorReason.InvalidSymbol]: 'Invalid symbol',
       [QuoteErrorReason.NotFound]: 'Not found',

@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, ListRenderItemInfo, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, ListRenderItemInfo, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddSymbolForm } from '../components/AddSymbolForm';
@@ -11,9 +11,11 @@ import { ConnectionStatus, EmptyReason } from '../constants/Enums';
 import { Strings } from '../constants/Strings';
 import { Theme } from '../constants/Theme';
 import { useAddSymbol } from '../hooks/useAddSymbol';
+import { useConfirmExit } from '../hooks/useConfirmExit';
 import { useConnectionStatus } from '../hooks/useConnectionStatus';
 import { useNow } from '../hooks/useNow';
 import { useQuotes } from '../hooks/useQuotes';
+import { useRefreshQuotes } from '../hooks/useRefreshQuotes';
 import { useWatchlist } from '../hooks/useWatchlist';
 import { formatTime } from '../logic/format';
 import { getMarketSession } from '../logic/market';
@@ -28,9 +30,12 @@ export const WatchlistScreen = () => {
   const { states, lastUpdatedAt, isApiFailing } = useQuotes(symbols, now);
   const status = useConnectionStatus(isApiFailing);
   const addForm = useAddSymbol(watchlist);
+  const { isRefreshing, refresh } = useRefreshQuotes();
   const session = getMarketSession(now);
   const isOffline = status === ConnectionStatus.Offline;
   const isOfflineWithNoPrices = isOffline && lastUpdatedAt === null && symbols.length > 0;
+
+  useConfirmExit();
 
   const renderRow = ({ item }: ListRenderItemInfo<string>) => (
     <StockRow symbol={item} state={states[item]} now={now} onRemove={watchlist.remove} />
@@ -53,12 +58,22 @@ export const WatchlistScreen = () => {
         ListEmptyComponent={<EmptyState reason={EmptyReason.NoSymbols} />}
         contentContainerStyle={{ paddingBottom: insets.bottom }}
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refresh}
+            tintColor={Theme.colors.textMuted}
+            colors={[Theme.colors.accent]}
+            progressBackgroundColor={Theme.colors.surface}
+          />
+        }
       />
     );
   };
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <View style={styles.content}>
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
           {Strings.header.title}
@@ -75,6 +90,7 @@ export const WatchlistScreen = () => {
       <View style={styles.divider} />
 
       {renderList()}
+      </View>
     </View>
   );
 };
@@ -83,6 +99,12 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: Theme.colors.background,
+  },
+  content: {
+    flex: 1,
+    width: '100%',
+    maxWidth: Theme.contentMaxWidth,
+    alignSelf: 'center',
   },
   header: {
     paddingHorizontal: Theme.spacing.lg,

@@ -42,6 +42,9 @@ export const Theme = {
   },
   touchTarget: 44,
   statusDotSize: 8,
+  swipeActionWidth: 96,
+  swipeFriction: 2,
+  contentMaxWidth: 640,
   pressedOpacity: 0.6,
   staleOpacity: 0.55,
 } as const;

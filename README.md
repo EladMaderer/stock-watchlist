@@ -14,9 +14,9 @@ Status: Done, In progress, Not started.
 | F1 | At least 5 securities in the list | `DEFAULT_SYMBOLS` (6) in `src/constants/Constants.ts`, `WatchlistScreen` | Screen test renders the 6 defaults with prices; seen live on web and Android | Done |
 | F2 | Symbol, last price and % change on each row | `StockRow`; `formatPrice`, `formatPercent`, `getPriceDirection` in `src/logic/format.ts` | Format tables, `StockRow` and screen tests; seen live on web and Android | Done |
 | F3 | Data from a free external API | `api/quote.ts` (Vercel function, Finnhub), `src/api/fetchQuote.ts` | Function and client tests; live: 6 defaults 200, unknown 404, not on free plan 403, CDN MISS then HIT; real prices shown on web and Android | Done |
-| F4 | Prices update automatically | `quoteQueryOptions` (10 s `refetchInterval`), `useQuotes`, `setupQueryManagers` (pauses in background) in `src/api/`, `src/hooks/` | `useQuotes` tests (per-symbol fetch, refresh keeps last price); video in market hours | In progress |
+| F4 | Prices update automatically | `quoteQueryOptions` (10 s `refetchInterval`), `useQuotes`, `setupQueryManagers` (pauses in background), `useRefreshQuotes` (pull to refresh) | `useQuotes` and `setupQueryManagers` tests; seen live on the Android emulator at market open (TSLA 418.03 to 415.51 within a minute); video in market hours | Done |
 | F5 | Add and remove securities | `addSymbol`, `removeSymbol`, `normalizeSymbol` in `src/logic/utils.ts`; `useWatchlist`, `useAddSymbol` in `src/hooks/` | Rule tables (invalid, duplicate, full list, immutability); hook tests (saved list, corrupt storage, API check before add, double submit); screen test (add, remove); persistence test; video | In progress |
-| F6 | Comfortable UX, adapted to each platform | TBD | Video (swipe, pull to refresh); live link (delete button) | Not started |
+| F6 | Comfortable UX, adapted to each platform | `StockRow.android.tsx` (swipe to remove), `StockRow.tsx` (web button), `useConfirmExit` (Android back), `RefreshControl`, 640 px max width on web | Tests for the Android row, exit dialog and refresh; on the emulator: swipe, remove, add, back dialog, pull to refresh; desktop screenshot | Done |
 | D1 | Git repository | this repo | Fresh clone passes `npm ci && npm test` | In progress |
 | D2 | Working web link | `vercel.json`, `api/` | Spike deployed and checked with curl and headless Chrome; final check in a private window at the audit | In progress |
 | D3 | Android demo | - | BrowserStack link and video link above; APK on a GitHub Release | Not started |
@@ -26,7 +26,7 @@ Status: Done, In progress, Not started.
 | G3 | How the data is shown | `src/components/` (`StockRow`, `ConnectionBanner`, `AddSymbolForm`, `EmptyState`), `src/constants/Theme.ts` | Component tests: sign + arrow + color, words for screen readers, stale tag, loading, every error message, offline vs delayed banners, empty states; WCAG AA contrast checked for every text color | In progress |
 | L1 | No complex graphic design | TBD | Final audit | Not started |
 | L2 | Nothing beyond the requirements | Next steps below | Final audit against the out-of-scope list | Not started |
-| O1 | Offline first (my addition) | `persistOptions` and `setupQueryManagers` in `src/api/queryClient.ts`; `useConnectionStatus`, `toQuoteState`; `ConnectionBanner` | Tables and screen test (offline banner); on the Android emulator with the network really off: banner, stale rows, Add disabled, refetch on reconnect, saved prices on an offline launch. Background pause still to verify | In progress |
+| O1 | Offline first (my addition) | `persistOptions` and `setupQueryManagers` in `src/api/queryClient.ts`; `useConnectionStatus`, `toQuoteState`; `ConnectionBanner` | Tables, screen test, `setupQueryManagers` test (background pause, NetInfo); on the Android emulator with the network really off: banner, stale rows, Add disabled, refetch on reconnect, saved prices on an offline launch | Done |
 
 ## How to run
 

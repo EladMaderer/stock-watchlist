@@ -185,3 +185,10 @@ One entry per decision, added in the step it was made.
 - Chose: A
 - Why: the reviewer asked for nothing beyond the requirements, and add and remove are already met. C would spend the shared 60 calls a minute on keystrokes.
 - Trade-off: users must know the ticker. Listed under "Next steps", with B as the preferred approach.
+
+## 27. Swipe to remove on Android with gesture-handler, a button on web
+- Context: "comfortable UX adapted to each platform". Swiping a row is the Android idiom; a visible button suits a mouse.
+- Options: A) `react-native-gesture-handler`'s `ReanimatedSwipeable` (plus reanimated)  B) React Native's `PanResponder` and `Animated`, no dependency  C) no swipe, long-press to remove
+- Chose: A, as a lean POC: `StockRow.android.tsx` wraps the shared `StockRowContent` in the swipeable; `StockRow.tsx` (web and tests) keeps the ✕ button. Swipe reveals a red Remove that needs a tap, so an accidental swipe never deletes. TalkBack gets the same action through `accessibilityActions`, since a swipe is not accessible.
+- Why: the standard library; gestures run on the native thread; included in Expo Go; Expo's Babel preset adds the worklets plugin by itself.
+- Trade-off: two dependencies (gesture-handler, reanimated) for one component, and reanimated's Jest mock does not run under Jest here, so the Android row test mocks the swipeable and covers our row, not the gesture. Also in this slice: pull to refresh (skipped while offline, so a paused refetch can't leave the spinner stuck), a confirm dialog on the Android back button that never changes data, and a 640 px max width on web.
