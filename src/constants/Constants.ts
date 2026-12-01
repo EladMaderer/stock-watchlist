@@ -1,4 +1,5 @@
-export const MS_PER_SECOND = 1_000;
+const MS_PER_SECOND = 1_000;
+
 export const PERCENT = 100;
 export const POLL_INTERVAL_MS = 3_000;
 export const CDN_CACHE_SECONDS = 5;
@@ -42,13 +43,16 @@ export const MONTH_AND_DAY_FORMAT: Intl.DateTimeFormatOptions = {
   day: 'numeric',
 };
 
-export const SECONDS_PER_MINUTE = 60;
+const SECONDS_PER_MINUTE = 60;
+
 export const MINUTES_PER_HOUR = 60;
-export const HOURS_PER_DAY = 24;
+const HOURS_PER_DAY = 24;
+
 export const MS_PER_MINUTE = SECONDS_PER_MINUTE * MS_PER_SECOND;
 export const MS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * MS_PER_MINUTE;
 
-export const MARKET_TIME_ZONE = 'America/New_York';
+const MARKET_TIME_ZONE = 'America/New_York';
+
 export const MARKET_OPEN_MINUTES = 9 * MINUTES_PER_HOUR + 30;
 export const MARKET_CLOSE_MINUTES = 16 * MINUTES_PER_HOUR;
 

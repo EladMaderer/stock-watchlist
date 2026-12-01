@@ -31,6 +31,7 @@ One entry per decision, added in the step it was made.
 - Chose: A, paused while the app is in the background
 - Why: a serverless function can't hold a long-lived socket, so B means either putting the key in the app (it goes in the socket URL) or running a separate relay server. Finnhub's socket also sends trades only, so percent change would still need the REST quote. Polling meets the requirement and gets retries, caching and background pause from React Query.
 - Trade-off: prices can be up to one interval old, and calls are made even when nothing changed. A real trading screen would use a relay server: one upstream socket, fanned out to clients, rendered once per frame. Listed under "Next steps". Finnhub's docs say constant polling is not recommended; the per-symbol CDN cache (decision 14) means Finnhub sees at most one call per symbol per cache period, however many clients poll.
+- Update (decision 29): with Alpaca's real-time IEX snapshot, polling every 3 s shows price changes every few seconds. Streaming through a relay remains the next step for tick-by-tick prices.
 
 ## 5. AsyncStorage for the watchlist and the price snapshot
 - Context: the symbols and the last prices must survive a restart, on Android and web.
@@ -147,6 +148,7 @@ One entry per decision, added in the step it was made.
 - Chose: A, set once around the whole handler so error responses carry it too (otherwise the browser hides a 404 or 429 from the app).
 - Why: one header, the same setup for local web and Android, nothing extra to run. CORS only restricts browsers, so limiting it to localhost would add no protection: curl and servers can already call the API. What protects it is GET only, strict symbol validation, the server-side key and the CDN cache.
 - Trade-off: other sites' JavaScript can call our API and use the shared Finnhub budget. Local development uses the production API.
+- Update (decision 29): the shared budget is now Alpaca's 200 calls per minute.
 
 ## 21. NetInfo tells React Query when the device is offline
 - Context: React Query's `onlineManager` pauses queries while offline and refetches on reconnect, which is exactly the offline-first rule. On web it listens to the browser's online and offline events itself; on React Native it has no such events and assumes it is always online.

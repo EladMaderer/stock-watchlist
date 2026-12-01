@@ -1,64 +1,75 @@
 # Stock Watchlist
 
-Follow security prices on the web and on Android, from one Expo codebase.
+Real-time US stock prices on the web and on Android, from one Expo codebase.
 
 - Web: https://stock-watchlist-theta-sand.vercel.app
-- Android: TBD (slice 9: BrowserStack link, video, APK)
-
-## Requirements
-
-Status: Done, In progress, Not started.
-
-| # | Requirement | Where in code | How verified | Status |
-|---|---|---|---|---|
-| F1 | At least 5 securities in the list | `DEFAULT_SYMBOLS` (6) in `src/constants/Constants.ts`, `WatchlistScreen` | Screen test renders the 6 defaults with prices; seen live on web and Android | Done |
-| F2 | Symbol, last price and % change on each row | `StockRow`; `formatPrice`, `formatPercent`, `getPriceDirection` in `src/logic/format.ts` | Format tables, `StockRow` and screen tests; seen live on web and Android | Done |
-| F3 | Data from a free external API | `api/quote.ts` (Vercel function, Alpaca free plan, real-time IEX feed), `src/logic/parseAlpacaSnapshot.ts`, `src/api/fetchQuote.ts` | Function, parser and client tests; live: defaults 200, unknown symbol 404, CDN MISS then HIT; real-time prices on web and Android (decision 29) | Done |
-| F4 | Prices update automatically | `quoteQueryOptions` (10 s `refetchInterval`), `useQuotes`, `setupQueryManagers` (pauses in background), `useRefreshQuotes` (pull to refresh) | `useQuotes` and `setupQueryManagers` tests; seen live on the Android emulator at market open (TSLA 418.03 to 415.51 within a minute); video in market hours | Done |
-| F5 | Add and remove securities | `addSymbol`, `removeSymbol`, `normalizeSymbol` in `src/logic/utils.ts`; `useWatchlist`, `useAddSymbol` in `src/hooks/` | Rule tables (invalid, duplicate, full list, immutability); hook tests (saved list, corrupt storage, API check before add, double submit); screen test (add, remove); persistence test; video | In progress |
-| F6 | Comfortable UX, adapted to each platform | `StockRow.android.tsx` (swipe to remove), `StockRow.tsx` (web button), `useConfirmExit` (Android back), `RefreshControl`, 640 px max width on web | Tests for the Android row, exit dialog and refresh; on the emulator: swipe, remove, add, back dialog, pull to refresh; desktop screenshot | Done |
-| D1 | Git repository | this repo | Fresh clone passes `npm ci && npm test` | In progress |
-| D2 | Working web link | `vercel.json`, `api/` | Spike deployed and checked with curl and headless Chrome; final check in a private window at the audit | In progress |
-| D3 | Android demo | - | BrowserStack link and video link above; APK on a GitHub Release | Not started |
-| D4 | README: run, tech choices, architecture | this file | Final audit, section by section | In progress |
-| G1 | The way of thinking | `DECISIONS.md`, edge cases below | Final audit | In progress |
-| G2 | Technology choices | `DECISIONS.md`, tech choices below | Final audit | In progress |
-| G3 | How the data is shown | `src/components/` (`StockRow`, `ConnectionBanner`, `AddSymbolForm`, `EmptyState`), `src/constants/Theme.ts` | Component tests: sign + arrow + color, words for screen readers, stale tag, loading, every error message, offline vs delayed banners, empty states; WCAG AA contrast checked for every text color | In progress |
-| L1 | No complex graphic design | TBD | Final audit | Not started |
-| L2 | Nothing beyond the requirements | Next steps below | Final audit against the out-of-scope list | Not started |
-| O1 | Offline first (my addition) | `persistOptions` and `setupQueryManagers` in `src/api/queryClient.ts`; `useConnectionStatus`, `toQuoteState`; `ConnectionBanner` | Tables, screen test, `setupQueryManagers` test (background pause, NetInfo); on the Android emulator with the network really off: banner, stale rows, Add disabled, refetch on reconnect, saved prices on an offline launch | Done |
+- Android: TBD (BrowserStack link, video, APK)
 
 ## How to run
 
-TBD (slice 8)
+Requirements: Node 22.13+ or 24.3+. For Android, an Android emulator (the app runs in Expo Go).
+
+```bash
+npm ci
+cp .env.example .env
+```
+
+In `.env`:
+
+- `ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`: a free key pair from [alpaca.markets](https://alpaca.markets) (paper account, no funding). Used only by the server function.
+- `EXPO_PUBLIC_API_BASE_URL`: `https://stock-watchlist-theta-sand.vercel.app`, the API that local web and Android call.
+
+| Task | Command |
+|---|---|
+| Web | `npm run web` |
+| Android | `npm run android` |
+| Tests | `npm test` |
+| Typecheck, lint | `npm run typecheck`, `npm run lint` |
+
+Vercel deploys the web app and `api/` on every push to `main`, with the two Alpaca keys in its environment variables.
+
+## Requirements
+
+| Requirement | Status |
+|---|---|
+| At least 5 securities (6 defaults) | Done |
+| Symbol, last price, % change | Done |
+| Data from a free external API (Alpaca) | Done |
+| Automatic price updates (every 3 s) | Done |
+| Add and remove securities | Done |
+| UX adapted to each platform | Done |
+| Git repo, web link, README | Done |
+| Android demo | In progress |
+| My addition: offline first | Done |
 
 ## Tech choices
 
-TBD (slice 8). The full reasoning is in [DECISIONS.md](DECISIONS.md).
+- **Expo + react-native-web:** one codebase for Android and web, so every screen is built once; platform files only where UX differs (swipe on Android, a button on web). Trade-off: the web output is generic `div`s, and every library must support web.
+- **Alpaca's free IEX feed:** real-time trades, 200 calls a minute. Finnhub was replaced after measuring that its free quote refreshes only every ~22 s.
+- **A Vercel function as a proxy:** keeps the API keys off the client, and caches each symbol at the CDN for 5 s so all users share one upstream call.
+- **TanStack Query:** polling, retries, cancellation, pausing in the background and offline, and a saved snapshot for offline launches.
+
+Every decision with its options and trade-off: [DECISIONS.md](DECISIONS.md).
 
 ## Architecture
 
-TBD (slice 8)
+```
+api/quote.ts     Vercel function: validate, call Alpaca, map errors, cache
+src/logic/       pure functions: parsing, rules, formatting, market hours
+src/hooks/       connect the logic to React (watchlist, quotes, connection)
+src/components/  UI pieces; src/screens/ puts them together
+```
 
-## Offline behavior
+The app polls `/api/quote` per symbol; the CDN answers from cache or runs the function, which asks Alpaca for the latest trade. More, including every edge case: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-TBD (slice 8)
+## Offline
 
-## Edge cases
-
-TBD (slice 8)
+The last prices show on launch and stay visible, marked stale, while offline. Queries pause and resume on reconnect; adding is disabled offline because a new symbol can't be verified.
 
 ## Next steps
 
-- Consolidated (SIP) prices instead of IEX-only, through a paid market data plan (decision 29).
-- Streaming instead of polling: a WebSocket relay server pushing trades to clients (decisions 4 and 29).
-- Honor the system "reduce motion" setting for the price flash.
-- Symbol autocomplete from a bundled list of popular US stocks (decision 26).
-- Early closes (13:00 half days) in the market hours, and a holiday table beyond 2027 (decision 25).
-- Price charts and history.
-
-(More in slice 8.)
+Consolidated (non-IEX) prices, streaming through a WebSocket relay, symbol autocomplete, charts.
 
 ## How I used AI
 
-TBD (slice 8)
+Built with Claude Code as a pair programmer, under the rules in [CLAUDE.md](CLAUDE.md). I made each decision from proposed options and reviewed every change.
