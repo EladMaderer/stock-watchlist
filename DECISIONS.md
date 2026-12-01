@@ -54,7 +54,7 @@ One entry per decision, added in the step it was made.
 ## 8. Delivery: Vercel for web and the function, an emulator video for Android
 - Context: the assignment asks for a working web link and an Android demo.
 - Options: A) Vercel plus an emulator video  B) BrowserStack for Android
-- Chose: A. The video is recorded during US market hours (16:30-23:00 Israel time) so prices move.
+- Chose: A. The video is recorded during US market hours (16:30-23:00 Israel time) so prices move. Updated by decision 13: Android also gets a release APK and a BrowserStack link.
 - Why: one Vercel project serves the static web build and the function. A video needs no account on the reviewer's side.
 - Trade-off: a video isn't interactive. BrowserStack would need a standalone APK (open decision).
 
@@ -85,3 +85,10 @@ One entry per decision, added in the step it was made.
 - Chose: B. `console.warn` and `console.error` stay allowed for server logs. The lint script runs `expo lint .`, because by default `expo lint` only checks `src/`, `app/` and `components/` and would skip `App.tsx` and `api/`.
 - Why: written rules become checked rules, so "lint passes" means the project rules hold.
 - Trade-off: about 10 lines of config we own, and any exception has to be explicit in the code. The config file stays `.js`: a `.ts` ESLint config would need one more dependency (`jiti`) just to load it.
+
+## 13. Android demo: a release APK on BrowserStack, plus the video
+- Context: the assignment names BrowserStack or a video. BrowserStack runs an uploaded APK on a real device in the browser, so it needs a standalone build, not Expo Go.
+- Options: A) a video from Expo Go  B) a release APK on a GitHub Release, plus a video recorded from it  C) B plus a BrowserStack link
+- Chose: C. If a free BrowserStack account can't share the app with the reviewer, we fall back to B.
+- Why: the reviewer suggested BrowserStack, and an interactive app shows more than a video. The APK is a real app, without the Expo Go dev tool around it.
+- Trade-off: a release build to produce (local Gradle with Android Studio's bundled JDK, or EAS in the cloud, decided in slice 9), and the API URL is baked into the APK at build time.

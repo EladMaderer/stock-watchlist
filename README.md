@@ -3,7 +3,7 @@
 Follow security prices on the web and on Android, from one Expo codebase.
 
 - Web: https://stock-watchlist-theta-sand.vercel.app
-- Android video: TBD (slice 9)
+- Android: TBD (slice 9: BrowserStack link, video, APK)
 
 ## Requirements
 
@@ -19,7 +19,7 @@ Status: Done, In progress, Not started.
 | F6 | Comfortable UX, adapted to each platform | TBD | Video (swipe, pull to refresh); live link (delete button) | Not started |
 | D1 | Git repository | this repo | Fresh clone passes `npm ci && npm test` | In progress |
 | D2 | Working web link | `vercel.json`, `api/` | Spike deployed and checked with curl and headless Chrome; final check in a private window at the audit | In progress |
-| D3 | Android demo | - | Video link above | Not started |
+| D3 | Android demo | - | BrowserStack link and video link above; APK on a GitHub Release | Not started |
 | D4 | README: run, tech choices, architecture | this file | Final audit, section by section | In progress |
 | G1 | The way of thinking | `DECISIONS.md`, edge cases below | Final audit | In progress |
 | G2 | Technology choices | `DECISIONS.md`, tech choices below | Final audit | In progress |
