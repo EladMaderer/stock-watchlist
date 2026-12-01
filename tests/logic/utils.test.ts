@@ -9,6 +9,8 @@ import {
   isStale,
   isValidSymbol,
   normalizeSymbol,
+  parseJson,
+  parseWatchlist,
   readJson,
   removeSymbol,
 } from '../../src/logic/utils';
@@ -172,5 +174,31 @@ describe('isRetryableError', () => {
 
   it('does not retry errors that carry no reason', () => {
     expect(isRetryableError(new Error('aborted'))).toBe(false);
+  });
+});
+
+describe('parseJson', () => {
+  it.each([
+    ['["AAPL"]', ['AAPL']],
+    ['{"a":1}', { a: 1 }],
+    ['not json', null],
+    ['', null],
+    [null, null],
+  ])('%p -> %p', (text, expected) => {
+    expect(parseJson(text)).toEqual(expected);
+  });
+});
+
+describe('parseWatchlist', () => {
+  it.each([
+    ['a valid list', ['AAPL', 'MSFT'], ['AAPL', 'MSFT']],
+    ['an empty list, which is a real choice', [], []],
+    ['invalid entries dropped', ['AAPL', 'bad', 42, null, 'MSFT'], ['AAPL', 'MSFT']],
+    ['duplicates removed', ['AAPL', 'AAPL', 'MSFT'], ['AAPL', 'MSFT']],
+    ['capped at the maximum', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'], ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']],
+    ['not an array', { symbols: ['AAPL'] }, null],
+    ['nothing stored', null, null],
+  ])('%s', (_label, raw, expected) => {
+    expect(parseWatchlist(raw)).toEqual(expected);
   });
 });

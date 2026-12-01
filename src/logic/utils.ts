@@ -1,4 +1,4 @@
-import { includes, isFinite, isNumber, isPlainObject, without } from 'lodash';
+import { includes, isArray, isFinite, isNumber, isPlainObject, isString, take, uniq, without } from 'lodash';
 import { MAX_SYMBOLS, STALE_AFTER_MS } from '../constants/Constants';
 import { AddSymbolError, QuoteErrorReason } from '../constants/Enums';
 import { AddSymbolResult } from '../types/types';
@@ -62,3 +62,26 @@ export const addSymbol = (symbols: readonly string[], input: string): AddSymbolR
 export const removeSymbol = (symbols: readonly string[], symbol: string): string[] => without(symbols, symbol);
 
 export const isStale = (lastUpdatedAt: number, now: number): boolean => now - lastUpdatedAt > STALE_AFTER_MS;
+
+export const parseJson = (text: string | null): unknown => {
+  if (text === null) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+// Keeps the valid entries of a stored list. Null means nothing usable was stored.
+export const parseWatchlist = (raw: unknown): string[] | null => {
+  if (!isArray(raw)) {
+    return null;
+  }
+
+  const symbols = raw.filter((item): item is string => isString(item) && isValidSymbol(item));
+
+  return take(uniq(symbols), MAX_SYMBOLS);
+};

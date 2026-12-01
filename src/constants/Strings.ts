@@ -1,5 +1,8 @@
 export const Strings = {
   empty: '',
+  storage: {
+    saveFailed: 'Could not save the watchlist',
+  },
   appState: {
     changeEvent: 'change',
     active: 'active',

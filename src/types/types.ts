@@ -21,3 +21,10 @@ export type FinnhubQuoteResult =
 export type AddSymbolResult =
   | { ok: true; symbol: string; symbols: string[] }
   | { ok: false; error: AddSymbolError };
+
+export type Watchlist = {
+  // Null while the saved list is still loading from storage.
+  symbols: string[] | null;
+  add: (symbol: string) => void;
+  remove: (symbol: string) => void;
+};
