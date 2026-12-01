@@ -1,0 +1,80 @@
+# Decisions
+
+One entry per decision, added in the step it was made.
+
+## 1. Expo (React Native, TypeScript) with react-native-web
+- Context: the app must run on Android and in the browser, built by one developer in one day. Colmex is a small team building mobile and web from scratch.
+- Options: A) one Expo codebase rendered to Android and to web through react-native-web  B) a monorepo with a shared TypeScript package, a React web app and an Expo app
+- Chose: A
+- Why: one codebase for both platforms, which is the same situation a small team building mobile and web is in. The UX can still differ per platform through `.native.tsx` / `.web.tsx` files, only where it should.
+- Trade-off: the web output renders `div`s instead of semantic HTML, some web behavior needs extra work, and heavy native libraries may not support web. Option B gives two fully native UIs, but every screen is built twice.
+
+## 2. Finnhub free tier as the price API
+- Context: the assignment asks for a free external API, and prices must refresh automatically, which costs calls.
+- Options: A) Finnhub  B) Alpha Vantage
+- Chose: A
+- Why: the quote endpoint returns last price, percent change and a timestamp in one call. The free plan allows 60 calls per minute (finnhub.io/pricing, checked 2026-12-01). Alpha Vantage's free daily limit is too low for auto refresh.
+- Trade-off: as far as we know the free tier covers US stocks only, so no TASE securities (to be verified in slice 2). One shared key means all users share one rate limit (see the poll interval decision).
+
+## 3. A Vercel serverless function proxies Finnhub
+- Context: the Finnhub key can't ship inside a web bundle or an APK.
+- Options: A) call Finnhub from the app  B) a small proxy function
+- Chose: B
+- Why: the key stays on the server, and web and Android call one URL.
+- Trade-off: one more moving part to deploy, and every client shares the key's rate limit.
+
+## 4. Polling with TanStack Query, not WebSocket streaming
+- Context: "prices update automatically".
+- Options: A) polling with `refetchInterval`  B) Finnhub's WebSocket
+- Chose: A, paused while the app is in the background
+- Why: a serverless function can't hold a long-lived socket, so B means either putting the key in the app (it goes in the socket URL) or running a separate relay server. Finnhub's socket also sends trades only, so percent change would still need the REST quote. Polling meets the requirement and gets retries, caching and background pause from React Query.
+- Trade-off: prices can be up to one interval old, and calls are made even when nothing changed. A real trading screen would use a relay server: one upstream socket, fanned out to clients, rendered once per frame. Listed under "Next steps".
+
+## 5. AsyncStorage for the watchlist and the price snapshot
+- Context: the symbols and the last prices must survive a restart, on Android and web.
+- Options: A) AsyncStorage (localStorage on web)  B) a local database (SQLite, WatermelonDB)  C) MMKV
+- Chose: A
+- Why: the data is tiny (up to about 20 symbols and one snapshot, a few KB), and AsyncStorage works on both platforms with no extra setup.
+- Trade-off: key-value only, no queries, and the whole value is rewritten each time. B pays off with thousands of records, price history or sync, but needs native setup plus a separate web adapter. C is the next step if raw read speed mattered.
+
+## 6. FlatList for the list
+- Context: a list of rows that update every few seconds.
+- Options: A) `FlatList`  B) `ScrollView` with `map`  C) a third-party list (FlashList)
+- Chose: A
+- Why: built in, works on web, virtualizes, and keys rows by symbol.
+- Trade-off: FlashList is faster for very long lists, which a watchlist isn't, and it is one more dependency.
+
+## 7. No navigation library
+- Context: the app is one screen.
+- Options: A) no navigation  B) Expo Router or React Navigation
+- Chose: A. The project was created from the `blank-typescript` template, which has no Expo Router, unlike the default template.
+- Why: nothing to navigate between. No URL state either: Android has no URL, and web is one screen.
+- Trade-off: adding a second screen later means adding a router then.
+
+## 8. Delivery: Vercel for web and the function, an emulator video for Android
+- Context: the assignment asks for a working web link and an Android demo.
+- Options: A) Vercel plus an emulator video  B) BrowserStack for Android
+- Chose: A. The video is recorded during US market hours (16:30-23:00 Israel time) so prices move.
+- Why: one Vercel project serves the static web build and the function. A video needs no account on the reviewer's side.
+- Trade-off: a video isn't interactive. BrowserStack would need a standalone APK (open decision).
+
+## 9. English-only UI
+- Context: the assignment is written in Hebrew.
+- Options: A) English only  B) Hebrew with RTL layout  C) both, with translations
+- Chose: A
+- Why: tickers, prices and market data are conventionally shown in English, and translations are out of scope.
+- Trade-off: no RTL support. Adding Hebrew later means RTL layout work as well as strings.
+
+## 10. "At least 5" is the starting list, not a minimum
+- Context: the assignment asks for a list of at least 5 securities, and also lets the user remove securities.
+- Options: A) seed 6 defaults and allow removing down to zero, with an empty state  B) block removal below 5
+- Chose: A
+- Why: B makes the remove feature fail in a way the user can't predict. The requirement is met by the default list on first launch.
+- Trade-off: a user can end up with fewer than 5 rows. The empty state says how to add one, and the README states this reading of the requirement.
+
+## 11. Vercel deploys on every push to main
+- Context: the web link must always show the current app, and every milestone is committed and pushed.
+- Options: A) connect Vercel to the GitHub repo  B) deploy manually with the Vercel CLI
+- Chose: A
+- Why: the live link always matches `main`, with no manual step to forget.
+- Trade-off: a broken push goes live. We push only after typecheck, lint and tests pass.
