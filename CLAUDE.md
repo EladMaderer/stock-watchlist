@@ -143,7 +143,7 @@ api/
   quote.ts          Vercel function: validates the symbol, calls Finnhub with the server key
 src/
   types/            types.ts: the data shapes, written first
-  constants/        Constants.ts, Strings.ts
+  constants/        Constants.ts, Strings.ts, Enums.ts, Api.ts (URLs, headers, params)
   theme.ts          colors, spacing, font sizes
   api/              client calls to our proxy: res.ok, timeout, validate the response
   logic/            pure functions: parseQuote, normalizeSymbol, addSymbol, removeSymbol, formatPrice, formatPercent, isStale

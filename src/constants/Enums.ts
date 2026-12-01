@@ -1,4 +1,16 @@
+export enum HttpStatus {
+  Ok = 200,
+  BadRequest = 400,
+  NotFound = 404,
+  MethodNotAllowed = 405,
+  TooManyRequests = 429,
+  InternalServerError = 500,
+  BadGateway = 502,
+  GatewayTimeout = 504,
+}
+
 export enum QuoteErrorReason {
+  InvalidSymbol = 'invalidSymbol',
   NotFound = 'notFound',
   RateLimited = 'rateLimited',
   Timeout = 'timeout',
