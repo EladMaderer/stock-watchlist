@@ -170,3 +170,18 @@ One entry per decision, added in the step it was made.
 - Chose: A
 - Why: no dependency and no build configuration, identical on both platforms, and tokens keep every component consistent.
 - Trade-off: more verbose styles than utility classes, and no theming system (dark mode is out of scope anyway).
+
+## 25. The header pill shows the market, not the connection
+- Context: the pill said "Live" whenever the API answered, even with the market closed and prices frozen at the last close, which suggested moving prices. Users also need to know when trading starts, in their own time.
+- Options for holidays: A) a pure function with a small NYSE holiday table  B) Finnhub's market-status endpoint  C) ignore holidays
+- Chose: A. The pill reads "Market open · closes 23:00" or "Market closed · opens Mon 16:30", with the session hours below it ("local time"), all in the user's time zone. Connection problems stay in the banner only, so each element has one meaning.
+- Why: no API calls from the shared budget, works offline, and is a pure, tested function. New York time comes from `Intl` with `timeZone: 'America/New_York'`, so daylight saving is handled on both sides.
+- Verified: all 20 holiday dates match nyse.com/markets/hours-calendars (checked 2026-12-01). Early closes per NYSE: Nov 27 and Dec 24 2026, Nov 26 2027.
+- Trade-off: the holiday table covers 2026-2027 and needs a yearly update. Early closes (13:00 half days, about 3 a year) are not modeled, so on those days the pill says "open" until 16:00 New York time. B would know holidays without a table, but costs API calls, does not say when the market opens next, and fails offline.
+
+## 26. No symbol autocomplete
+- Context: suggestions after 2 letters were considered.
+- Options: A) none  B) a bundled list of popular US stocks  C) Finnhub's search API
+- Chose: A
+- Why: the reviewer asked for nothing beyond the requirements, and add and remove are already met. C would spend the shared 60 calls a minute on keystrokes.
+- Trade-off: users must know the ticker. Listed under "Next steps", with B as the preferred approach.

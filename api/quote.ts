@@ -48,6 +48,8 @@ const handleQuote = async (request: Request): Promise<Response> => {
   try {
     upstream = await fetchFinnhub(symbol, apiKey);
   } catch (error) {
+    console.warn(Api.logs.upstreamFailed, symbol, error);
+
     return isTimeout(error)
       ? errorResponse(HttpStatus.GatewayTimeout, QuoteErrorReason.Timeout)
       : errorResponse(HttpStatus.BadGateway, QuoteErrorReason.Network);
@@ -58,6 +60,8 @@ const handleQuote = async (request: Request): Promise<Response> => {
   }
 
   if (upstream.status === HttpStatus.TooManyRequests) {
+    console.warn(Api.logs.rateLimited, symbol);
+
     return errorResponse(HttpStatus.TooManyRequests, QuoteErrorReason.RateLimited);
   }
 

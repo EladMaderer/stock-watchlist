@@ -32,3 +32,51 @@ export const MONTH_AND_DAY_FORMAT: Intl.DateTimeFormatOptions = {
   month: 'short',
   day: 'numeric',
 };
+
+export const SECONDS_PER_MINUTE = 60;
+export const MINUTES_PER_HOUR = 60;
+export const HOURS_PER_DAY = 24;
+export const MS_PER_MINUTE = SECONDS_PER_MINUTE * MS_PER_SECOND;
+export const MS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * MS_PER_MINUTE;
+
+export const MARKET_TIME_ZONE = 'America/New_York';
+export const MARKET_OPEN_MINUTES = 9 * MINUTES_PER_HOUR + 30;
+export const MARKET_CLOSE_MINUTES = 16 * MINUTES_PER_HOUR;
+
+// NYSE full-day closures, as New York calendar dates (Date.UTC months are 0-based).
+export const MARKET_HOLIDAYS: readonly number[] = [
+  Date.UTC(2026, 0, 1),
+  Date.UTC(2026, 0, 19),
+  Date.UTC(2026, 1, 16),
+  Date.UTC(2026, 3, 3),
+  Date.UTC(2026, 4, 25),
+  Date.UTC(2026, 5, 19),
+  Date.UTC(2026, 6, 3),
+  Date.UTC(2026, 8, 7),
+  Date.UTC(2026, 10, 26),
+  Date.UTC(2026, 11, 25),
+  Date.UTC(2027, 0, 1),
+  Date.UTC(2027, 0, 18),
+  Date.UTC(2027, 1, 15),
+  Date.UTC(2027, 2, 26),
+  Date.UTC(2027, 4, 31),
+  Date.UTC(2027, 5, 18),
+  Date.UTC(2027, 6, 5),
+  Date.UTC(2027, 8, 6),
+  Date.UTC(2027, 10, 25),
+  Date.UTC(2027, 11, 24),
+];
+
+export const MARKET_CLOCK_FORMAT: Intl.DateTimeFormatOptions = {
+  timeZone: MARKET_TIME_ZONE,
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  hourCycle: 'h23',
+};
+
+export const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = {
+  weekday: 'short',
+};

@@ -47,7 +47,7 @@ export const Strings = {
     errors: {
       [AddSymbolError.Invalid]: 'Use 1 to 5 letters, like META.',
       [AddSymbolError.Duplicate]: 'That stock is already in your list.',
-      [AddSymbolError.ListFull]: `Your list is full (${MAX_SYMBOLS}). Remove one to add another.`,
+      [AddSymbolError.ListFull]: `This demo tracks up to ${MAX_SYMBOLS} stocks to stay within the free data plan's limits. Remove one to add another.`,
       [QuoteErrorReason.InvalidSymbol]: 'Use 1 to 5 letters, like META.',
       [QuoteErrorReason.NotFound]: 'No stock found with that symbol.',
       [QuoteErrorReason.NotAvailable]: "That stock isn't available on the free data plan.",
@@ -61,6 +61,11 @@ export const Strings = {
   header: {
     title: 'Watchlist',
     subtitle: (pollSeconds: number) => `US stocks · Updates every ${pollSeconds}s`,
+  },
+  market: {
+    open: (closesAt: string) => `Market open · closes ${closesAt}`,
+    closed: (opensAt: string) => `Market closed · opens ${opensAt}`,
+    hours: (opensAt: string, closesAt: string) => `US market hours ${opensAt}-${closesAt} local time`,
   },
   status: {
     [ConnectionStatus.Online]: 'Live',

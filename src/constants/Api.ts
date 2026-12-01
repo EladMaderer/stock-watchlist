@@ -23,5 +23,7 @@ export const Api = {
   logs: {
     missingKey: 'FINNHUB_API_KEY is not set',
     upstreamStatus: 'Finnhub responded with status',
+    rateLimited: 'Finnhub rate limit hit for',
+    upstreamFailed: 'Finnhub request failed for',
   },
 } as const;

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddSymbolForm } from '../components/AddSymbolForm';
 import { ConnectionBanner } from '../components/ConnectionBanner';
 import { EmptyState } from '../components/EmptyState';
-import { StatusPill } from '../components/StatusPill';
+import { MarketPill } from '../components/MarketPill';
 import { StockRow } from '../components/StockRow';
 import { CLOCK_TICK_MS, MS_PER_SECOND, POLL_INTERVAL_MS } from '../constants/Constants';
 import { ConnectionStatus, EmptyReason } from '../constants/Enums';
@@ -15,6 +15,8 @@ import { useConnectionStatus } from '../hooks/useConnectionStatus';
 import { useNow } from '../hooks/useNow';
 import { useQuotes } from '../hooks/useQuotes';
 import { useWatchlist } from '../hooks/useWatchlist';
+import { formatTime } from '../logic/format';
+import { getMarketSession } from '../logic/market';
 
 const NO_SYMBOLS: string[] = [];
 
@@ -26,6 +28,7 @@ export const WatchlistScreen = () => {
   const { states, lastUpdatedAt, isApiFailing } = useQuotes(symbols, now);
   const status = useConnectionStatus(isApiFailing);
   const addForm = useAddSymbol(watchlist);
+  const session = getMarketSession(now);
   const isOffline = status === ConnectionStatus.Offline;
   const isOfflineWithNoPrices = isOffline && lastUpdatedAt === null && symbols.length > 0;
 
@@ -57,12 +60,13 @@ export const WatchlistScreen = () => {
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title} accessibilityRole="header">
-            {Strings.header.title}
-          </Text>
-          <StatusPill status={status} />
-        </View>
+        <Text style={styles.title} accessibilityRole="header">
+          {Strings.header.title}
+        </Text>
+        <MarketPill session={session} now={now} />
+        <Text style={styles.subtitle}>
+          {Strings.market.hours(formatTime(session.opensAt), formatTime(session.closesAt))}
+        </Text>
         <Text style={styles.subtitle}>{Strings.header.subtitle(POLL_INTERVAL_MS / MS_PER_SECOND)}</Text>
       </View>
 
@@ -84,12 +88,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Theme.spacing.lg,
     paddingTop: Theme.spacing.lg,
     paddingBottom: Theme.spacing.md,
-    gap: Theme.spacing.xs,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: Theme.spacing.sm,
   },
   title: {
     color: Theme.colors.text,

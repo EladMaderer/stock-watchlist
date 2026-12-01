@@ -80,6 +80,13 @@ export type EmptyStateProps = {
   reason: EmptyReason;
 };
 
-export type StatusPillProps = {
-  status: ConnectionStatus;
+export type MarketSession = {
+  isOpen: boolean;
+  opensAt: number;
+  closesAt: number;
+};
+
+export type MarketPillProps = {
+  session: MarketSession;
+  now: number;
 };

@@ -1,0 +1,22 @@
+import { getMarketSession } from '../../src/logic/market';
+
+const utc = (month: number, day: number, hour: number, minute = 0) => Date.UTC(2026, month - 1, day, hour, minute);
+
+describe('getMarketSession', () => {
+  it.each([
+    ['a Tuesday morning, during the session (EST)', utc(12, 1, 15), true, utc(12, 1, 14, 30), utc(12, 1, 21)],
+    ['a Tuesday before the open', utc(12, 1, 13), false, utc(12, 1, 14, 30), utc(12, 1, 21)],
+    ['the exact closing minute, which is closed', utc(12, 1, 21), false, utc(12, 2, 14, 30), utc(12, 2, 21)],
+    ['Friday evening, so Monday is next', utc(12, 4, 22), false, utc(12, 7, 14, 30), utc(12, 7, 21)],
+    ['a Saturday', utc(12, 5, 12), false, utc(12, 7, 14, 30), utc(12, 7, 21)],
+    ['the evening before Thanksgiving, which is skipped', utc(11, 25, 22), false, utc(11, 27, 14, 30), utc(11, 27, 21)],
+    ['on Thanksgiving itself', utc(11, 26, 15), false, utc(11, 27, 14, 30), utc(11, 27, 21)],
+    ['Christmas Eve evening, over the holiday and weekend', utc(12, 24, 22), false, utc(12, 28, 14, 30), utc(12, 28, 21)],
+    ['a summer morning, during the session (EDT)', utc(7, 15, 14), true, utc(7, 15, 13, 30), utc(7, 15, 20)],
+    ['the Friday before clocks go forward', utc(3, 6, 22), false, utc(3, 9, 13, 30), utc(3, 9, 20)],
+    ['the Friday before clocks go back', utc(10, 30, 21), false, utc(11, 2, 14, 30), utc(11, 2, 21)],
+    ['the evening before the Juneteenth closure', utc(6, 18, 21), false, utc(6, 22, 13, 30), utc(6, 22, 20)],
+  ])('%s', (_label, now, isOpen, opensAt, closesAt) => {
+    expect(getMarketSession(now)).toEqual({ isOpen, opensAt, closesAt });
+  });
+});

@@ -1,6 +1,6 @@
 import { round } from 'lodash';
 
-import { MONTH_AND_DAY_FORMAT, TIME_OF_DAY_FORMAT } from '../constants/Constants';
+import { MONTH_AND_DAY_FORMAT, TIME_OF_DAY_FORMAT, WEEKDAY_FORMAT } from '../constants/Constants';
 import { PriceDirection } from '../constants/Enums';
 import { Strings } from '../constants/Strings';
 
@@ -49,6 +49,10 @@ const SPOKEN_DIRECTION: Record<PriceDirection, string> = {
 
 const timeOfDay = new Intl.DateTimeFormat(Strings.format.locale, TIME_OF_DAY_FORMAT);
 const monthAndDay = new Intl.DateTimeFormat(Strings.format.locale, MONTH_AND_DAY_FORMAT);
+const weekday = new Intl.DateTimeFormat(Strings.format.locale, WEEKDAY_FORMAT);
+
+const isSameLocalDay = (time: number, now: number): boolean =>
+  new Date(time).toDateString() === new Date(now).toDateString();
 
 export const describeChange = (changePercent: number): string => {
   const direction = getPriceDirection(changePercent);
@@ -61,8 +65,11 @@ export const describeChange = (changePercent: number): string => {
 };
 
 // Time only for today; older quotes (a weekend, a holiday) also show the date.
-export const formatAsOf = (time: number, now: number): string => {
-  const isToday = new Date(time).toDateString() === new Date(now).toDateString();
+export const formatAsOf = (time: number, now: number): string =>
+  isSameLocalDay(time, now) ? timeOfDay.format(time) : `${monthAndDay.format(time)}, ${timeOfDay.format(time)}`;
 
-  return isToday ? timeOfDay.format(time) : `${monthAndDay.format(time)}, ${timeOfDay.format(time)}`;
-};
+export const formatTime = (time: number): string => timeOfDay.format(time);
+
+// For a moment within the coming week: "16:30" today, "Mon 16:30" otherwise.
+export const formatUpcoming = (time: number, now: number): string =>
+  isSameLocalDay(time, now) ? timeOfDay.format(time) : `${weekday.format(time)} ${timeOfDay.format(time)}`;

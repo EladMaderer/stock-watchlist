@@ -15,6 +15,7 @@ beforeEach(() => {
   process.env.FINNHUB_API_KEY = 'test-key';
   fetchMock = jest.spyOn(globalThis, 'fetch');
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 
 afterEach(() => {

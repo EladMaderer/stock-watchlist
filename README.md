@@ -50,7 +50,12 @@ TBD (slice 8)
 
 ## Next steps
 
-TBD (slice 8)
+- WebSocket streaming through a relay server, instead of polling (decision 4).
+- Symbol autocomplete from a bundled list of popular US stocks (decision 26).
+- Early closes (13:00 half days) in the market hours, and a holiday table beyond 2027 (decision 25).
+- Price charts and history.
+
+(More in slice 8.)
 
 ## How I used AI
 
