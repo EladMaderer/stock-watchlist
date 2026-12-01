@@ -19,7 +19,7 @@ describe('ConnectionBanner', () => {
 
     expect(screen.getByRole('alert')).toBeOnTheScreen();
     expect(screen.getByText('Offline')).toBeOnTheScreen();
-    expect(screen.getByText('Showing prices from 14:32. Reconnecting...')).toBeOnTheScreen();
+    expect(screen.getByText('Showing prices from 14:32:00. Reconnecting...')).toBeOnTheScreen();
   });
 
   it('says offline without a time when no prices were ever loaded', async () => {

@@ -1,10 +1,11 @@
 export const MS_PER_SECOND = 1_000;
-export const POLL_INTERVAL_MS = 10_000;
+export const POLL_INTERVAL_MS = 3_000;
 export const CDN_CACHE_SECONDS = 10;
 export const REQUEST_TIMEOUT_MS = 8_000;
 export const UPSTREAM_TIMEOUT_MS = 5_000;
 export const STALE_AFTER_MS = 30_000;
-export const CLOCK_TICK_MS = 5_000;
+export const CLOCK_TICK_MS = 1_000;
+export const PRICE_FLASH_MS = 800;
 export const MAX_RETRIES = 3;
 export const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export const SNAPSHOT_SAVE_THROTTLE_MS = 1_000;
@@ -25,6 +26,13 @@ export const QUERY_KEYS = {
 export const TIME_OF_DAY_FORMAT: Intl.DateTimeFormatOptions = {
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
+};
+
+export const TIME_WITH_SECONDS_FORMAT: Intl.DateTimeFormatOptions = {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
   hourCycle: 'h23',
 };
 

@@ -17,7 +17,7 @@ describe('StockRow', () => {
     expect(screen.getByText('AAPL')).toBeOnTheScreen();
     expect(screen.getByText('1,234.50')).toBeOnTheScreen();
     expect(screen.getByText('▲ +1.27%')).toBeOnTheScreen();
-    expect(screen.getByText('as of 14:30')).toBeOnTheScreen();
+    expect(screen.getByText('as of 14:30:00')).toBeOnTheScreen();
     expect(screen.queryByText('Stale')).not.toBeOnTheScreen();
   });
 

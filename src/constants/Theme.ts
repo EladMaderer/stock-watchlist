@@ -12,6 +12,8 @@ export const Theme = {
     down: '#F6465D',
     downTint: 'rgba(246, 70, 93, 0.14)',
     flatTint: 'rgba(138, 148, 166, 0.14)',
+    upFlash: 'rgba(46, 189, 133, 0.35)',
+    downFlash: 'rgba(246, 70, 93, 0.35)',
     warning: '#F5A524',
     warningTint: 'rgba(245, 165, 36, 0.12)',
     info: '#4CA3FF',

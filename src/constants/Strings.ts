@@ -68,7 +68,12 @@ export const Strings = {
   },
   header: {
     title: 'Watchlist',
-    subtitle: (pollSeconds: number) => `US stocks · Updates every ${pollSeconds}s`,
+    subtitle: 'US stocks',
+    checkedAgo: (ago: string) => `US stocks · Checked ${ago}`,
+  },
+  ago: {
+    seconds: (seconds: number) => `${seconds}s ago`,
+    minutes: (minutes: number) => `${minutes} min ago`,
   },
   market: {
     open: (closesAt: string) => `Market open · closes ${closesAt}`,

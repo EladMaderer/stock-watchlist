@@ -1,6 +1,7 @@
 import { PriceDirection } from '../../src/constants/Enums';
 import {
   describeChange,
+  formatAgo,
   formatAsOf,
   formatPercent,
   formatPrice,
@@ -67,8 +68,8 @@ describe('formatAsOf (tests run in UTC)', () => {
   const now = Date.UTC(2026, 11, 1, 15, 0);
 
   it.each([
-    ['earlier today', Date.UTC(2026, 11, 1, 9, 5), '09:05'],
-    ['midnight today', Date.UTC(2026, 11, 1, 0, 0), '00:00'],
+    ['earlier today, with seconds', Date.UTC(2026, 11, 1, 9, 5, 7), '09:05:07'],
+    ['midnight today', Date.UTC(2026, 11, 1, 0, 0), '00:00:00'],
     ['yesterday, so the date is shown', Date.UTC(2026, 10, 30, 21, 0), 'Nov 30, 21:00'],
     ['last Friday close, seen on Sunday', Date.UTC(2026, 10, 27, 21, 0), 'Nov 27, 21:00'],
   ])('%s', (_label, time, expected) => {
@@ -89,5 +90,21 @@ describe('formatTime and formatUpcoming (tests run in UTC)', () => {
     ['next Monday', Date.UTC(2026, 11, 7, 14, 30), 'Mon 14:30'],
   ])('%s', (_label, time, expected) => {
     expect(formatUpcoming(time, now)).toBe(expected);
+  });
+});
+
+describe('formatAgo', () => {
+  const now = 1_000_000;
+
+  it.each([
+    ['just now', now, '0s ago'],
+    ['3 seconds', now - 3_000, '3s ago'],
+    ['rounds to the nearest second', now - 2_600, '3s ago'],
+    ['59 seconds', now - 59_000, '59s ago'],
+    ['a minute', now - 60_000, '1 min ago'],
+    ['five and a half minutes', now - 330_000, '5 min ago'],
+    ['a clock slightly behind the data', now + 500, '0s ago'],
+  ])('%s -> %p', (_label, time, expected) => {
+    expect(formatAgo(time, now)).toBe(expected);
   });
 });

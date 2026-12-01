@@ -1,11 +1,12 @@
 import { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { PriceDirection, QuoteStatus } from '../constants/Enums';
 import { Strings } from '../constants/Strings';
 import { Theme } from '../constants/Theme';
+import { usePriceFlash } from '../hooks/usePriceFlash';
 import { describeChange, formatAsOf, formatPercent, formatPrice, getPriceDirection } from '../logic/format';
-import { QuoteState, StockRowContentProps } from '../types/types';
+import { PriceFlash, QuoteState, StockRowContentProps } from '../types/types';
 
 const DIRECTION_STYLES = {
   [PriceDirection.Up]: { color: Theme.colors.up, backgroundColor: Theme.colors.upTint },
@@ -13,7 +14,7 @@ const DIRECTION_STYLES = {
   [PriceDirection.Flat]: { color: Theme.colors.textMuted, backgroundColor: Theme.colors.flatTint },
 };
 
-const renderValues = (state: QuoteState): ReactNode => {
+const renderValues = (state: QuoteState, flash: PriceFlash): ReactNode => {
   switch (state.status) {
     case QuoteStatus.Loading:
       return <Text style={styles.placeholder}>{Strings.row.loading}</Text>;
@@ -26,7 +27,17 @@ const renderValues = (state: QuoteState): ReactNode => {
 
       return (
         <View style={[styles.values, state.isStale && styles.stale]}>
-          <Text style={styles.price}>{formatPrice(state.quote.price)}</Text>
+          <View style={styles.priceBox}>
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.flash, { backgroundColor: Theme.colors.upFlash, opacity: flash.upOpacity }]}
+            />
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.flash, { backgroundColor: Theme.colors.downFlash, opacity: flash.downOpacity }]}
+            />
+            <Text style={styles.price}>{formatPrice(state.quote.price)}</Text>
+          </View>
           <View style={[styles.changePill, { backgroundColor }]}>
             <Text
               style={[styles.change, { color }]}
@@ -43,6 +54,7 @@ const renderValues = (state: QuoteState): ReactNode => {
 
 export const StockRowContent = ({ symbol, state, now, trailing }: StockRowContentProps) => {
   const isSuccess = state.status === QuoteStatus.Success;
+  const flash = usePriceFlash(isSuccess ? state.quote.price : null);
 
   return (
     <View style={[styles.row, trailing === undefined && styles.rowWithoutTrailing]}>
@@ -58,7 +70,7 @@ export const StockRowContent = ({ symbol, state, now, trailing }: StockRowConten
         )}
       </View>
 
-      {renderValues(state)}
+      {renderValues(state, flash)}
       {trailing}
     </View>
   );
@@ -109,6 +121,14 @@ const styles = StyleSheet.create({
   },
   stale: {
     opacity: Theme.staleOpacity,
+  },
+  priceBox: {
+    paddingHorizontal: Theme.spacing.xs,
+    borderRadius: Theme.radius.sm,
+  },
+  flash: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: Theme.radius.sm,
   },
   price: {
     color: Theme.colors.text,

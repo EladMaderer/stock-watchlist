@@ -103,7 +103,7 @@ describe('WatchlistScreen', () => {
     await act(() => onlineManager.setOnline(false));
 
     expect(screen.getByRole('alert')).toBeOnTheScreen();
-    expect(screen.getByText(/^Showing prices from \d{2}:\d{2}\. Reconnecting\.\.\.$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Showing prices from \d{2}:\d{2}:\d{2}\. Reconnecting\.\.\.$/)).toBeOnTheScreen();
     expect(screen.getByText('354.00')).toBeOnTheScreen();
     expect(screen.getByText('Connect to the internet to add stocks.')).toBeOnTheScreen();
   });

@@ -6,7 +6,7 @@ import { ConnectionBanner } from '../components/ConnectionBanner';
 import { EmptyState } from '../components/EmptyState';
 import { MarketPill } from '../components/MarketPill';
 import { StockRow } from '../components/StockRow';
-import { CLOCK_TICK_MS, MS_PER_SECOND, POLL_INTERVAL_MS } from '../constants/Constants';
+import { CLOCK_TICK_MS } from '../constants/Constants';
 import { ConnectionStatus, EmptyReason } from '../constants/Enums';
 import { Strings } from '../constants/Strings';
 import { Theme } from '../constants/Theme';
@@ -17,7 +17,7 @@ import { useNow } from '../hooks/useNow';
 import { useQuotes } from '../hooks/useQuotes';
 import { useRefreshQuotes } from '../hooks/useRefreshQuotes';
 import { useWatchlist } from '../hooks/useWatchlist';
-import { formatTime } from '../logic/format';
+import { formatAgo, formatTime } from '../logic/format';
 import { getMarketSession } from '../logic/market';
 
 const NO_SYMBOLS: string[] = [];
@@ -82,7 +82,11 @@ export const WatchlistScreen = () => {
         <Text style={styles.subtitle}>
           {Strings.market.hours(formatTime(session.opensAt), formatTime(session.closesAt))}
         </Text>
-        <Text style={styles.subtitle}>{Strings.header.subtitle(POLL_INTERVAL_MS / MS_PER_SECOND)}</Text>
+        <Text style={styles.subtitle}>
+          {lastUpdatedAt === null
+            ? Strings.header.subtitle
+            : Strings.header.checkedAgo(formatAgo(lastUpdatedAt, now))}
+        </Text>
       </View>
 
       <ConnectionBanner status={status} lastUpdatedAt={lastUpdatedAt} now={now} />

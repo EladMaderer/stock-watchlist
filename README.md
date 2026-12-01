@@ -50,7 +50,8 @@ TBD (slice 8)
 
 ## Next steps
 
-- WebSocket streaming through a relay server, instead of polling (decision 4).
+- Real-time prices: Finnhub's trade WebSocket through a small relay server, on top of the REST quote (decisions 4 and 28). The free REST quote is a ~22 s snapshot, so faster polling can't help.
+- Honor the system "reduce motion" setting for the price flash.
 - Symbol autocomplete from a bundled list of popular US stocks (decision 26).
 - Early closes (13:00 half days) in the market hours, and a holiday table beyond 2027 (decision 25).
 - Price charts and history.

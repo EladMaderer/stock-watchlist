@@ -1,5 +1,6 @@
 import { UseQueryResult } from '@tanstack/react-query';
 import { ReactNode } from 'react';
+import { Animated } from 'react-native';
 
 import {
   AddSymbolError,
@@ -102,4 +103,9 @@ export type MarketPillProps = {
 export type RefreshQuotes = {
   isRefreshing: boolean;
   refresh: () => Promise<void>;
+};
+
+export type PriceFlash = {
+  upOpacity: Animated.Value;
+  downOpacity: Animated.Value;
 };

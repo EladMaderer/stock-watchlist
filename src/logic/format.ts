@@ -1,6 +1,13 @@
 import { round } from 'lodash';
 
-import { MONTH_AND_DAY_FORMAT, TIME_OF_DAY_FORMAT, WEEKDAY_FORMAT } from '../constants/Constants';
+import {
+  MONTH_AND_DAY_FORMAT,
+  MS_PER_SECOND,
+  SECONDS_PER_MINUTE,
+  TIME_OF_DAY_FORMAT,
+  TIME_WITH_SECONDS_FORMAT,
+  WEEKDAY_FORMAT,
+} from '../constants/Constants';
 import { PriceDirection } from '../constants/Enums';
 import { Strings } from '../constants/Strings';
 
@@ -48,6 +55,7 @@ const SPOKEN_DIRECTION: Record<PriceDirection, string> = {
 };
 
 const timeOfDay = new Intl.DateTimeFormat(Strings.format.locale, TIME_OF_DAY_FORMAT);
+const timeWithSeconds = new Intl.DateTimeFormat(Strings.format.locale, TIME_WITH_SECONDS_FORMAT);
 const monthAndDay = new Intl.DateTimeFormat(Strings.format.locale, MONTH_AND_DAY_FORMAT);
 const weekday = new Intl.DateTimeFormat(Strings.format.locale, WEEKDAY_FORMAT);
 
@@ -65,11 +73,22 @@ export const describeChange = (changePercent: number): string => {
 };
 
 // Time only for today; older quotes (a weekend, a holiday) also show the date.
+// Seconds for today's quotes, so the data's freshness is visible; the date for older ones.
 export const formatAsOf = (time: number, now: number): string =>
-  isSameLocalDay(time, now) ? timeOfDay.format(time) : `${monthAndDay.format(time)}, ${timeOfDay.format(time)}`;
+  isSameLocalDay(time, now)
+    ? timeWithSeconds.format(time)
+    : `${monthAndDay.format(time)}, ${timeOfDay.format(time)}`;
 
 export const formatTime = (time: number): string => timeOfDay.format(time);
 
 // For a moment within the coming week: "16:30" today, "Mon 16:30" otherwise.
 export const formatUpcoming = (time: number, now: number): string =>
   isSameLocalDay(time, now) ? timeOfDay.format(time) : `${weekday.format(time)} ${timeOfDay.format(time)}`;
+
+export const formatAgo = (time: number, now: number): string => {
+  const seconds = Math.max(0, Math.round((now - time) / MS_PER_SECOND));
+
+  return seconds < SECONDS_PER_MINUTE
+    ? Strings.ago.seconds(seconds)
+    : Strings.ago.minutes(Math.floor(seconds / SECONDS_PER_MINUTE));
+};
