@@ -11,7 +11,7 @@ App (Android + web, one Expo codebase)
        │ GET /api/quote?symbol=AAPL
 Vercel CDN (5 s cache per symbol) → on a miss runs api/quote.ts
        │ keys in headers, symbol validated, errors mapped
-Alpaca (free plan, IEX feed): latest trade + previous close
+Alpaca (free plan): latest IEX trade + consolidated previous close
 ```
 
 - **Rules are pure functions** in `src/logic/` (parsing, watchlist rules, formatting, market hours, row states), with `now` passed in. Hooks and components only connect them to the screen.
@@ -23,6 +23,7 @@ Alpaca (free plan, IEX feed): latest trade + previous close
 - **Client:** polls every 3 s, times out after 8 s, passes React Query's cancel signal, checks `res.ok`, and validates the response.
 - **CDN:** caches successful answers for 5 s, shared by all users; errors are never cached.
 - **Function:** GET only; validates the symbol before calling Alpaca; 5 s timeout; maps 404 to "not found", 429 to "rate limited", other failures to "server".
+- **% change:** against the official consolidated close of the last trading day before the trade's New York date (Alpaca's SIP daily bars). It is fetched once per symbol per day and kept in the function's memory; if it's unavailable, IEX's own close is used and the fallback is logged.
 - **Retries:** up to 3 with backoff, only for errors that can recover (server, rate limit, timeout, network).
 - **Budget:** Alpaca allows 200 calls a minute; each symbol costs at most 12, so 16 different symbols fit at once, and a list is capped at 12. A price is at most about 8 s old.
 

@@ -108,3 +108,19 @@ export type AlpacaKeys = {
   keyId: string;
   secretKey: string;
 };
+
+export type AlpacaSnapshot = {
+  price: number;
+  tradeTime: number;
+  iexPreviousClose: number | null;
+};
+
+export type DailyBar = {
+  day: number;
+  close: number;
+};
+
+export type CachedClose = {
+  tradeDay: number;
+  close: number;
+};

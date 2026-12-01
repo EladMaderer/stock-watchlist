@@ -93,3 +93,7 @@ export const MARKET_CLOCK_FORMAT: Intl.DateTimeFormatOptions = {
 export const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = {
   weekday: 'short',
 };
+
+// The free plan serves consolidated (SIP) data only when it is at least 15 minutes old.
+export const SIP_DELAY_MS = 16 * MS_PER_MINUTE;
+export const DAILY_BARS_LOOKBACK_MS = 10 * MS_PER_DAY;

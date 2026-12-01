@@ -1,9 +1,13 @@
 import { Api } from '../src/constants/Api';
-import { UPSTREAM_TIMEOUT_MS } from '../src/constants/Constants';
+import { DAILY_BARS_LOOKBACK_MS, SIP_DELAY_MS, UPSTREAM_TIMEOUT_MS } from '../src/constants/Constants';
 import { HttpStatus, QuoteErrorReason } from '../src/constants/Enums';
-import { parseAlpacaSnapshot } from '../src/logic/parseAlpacaSnapshot';
+import { toMarketDay } from '../src/logic/market';
+import { parseAlpacaSnapshot, parseDailyBars, pickPreviousClose, toQuote } from '../src/logic/parseAlpacaSnapshot';
 import { isValidSymbol, readJson } from '../src/logic/utils';
-import { AlpacaKeys } from '../src/types/types';
+import { AlpacaKeys, CachedClose } from '../src/types/types';
+
+// A previous close changes once a day, so a warm instance keeps it instead of asking Alpaca on every cache miss.
+const cachedCloses = new Map<string, CachedClose>();
 
 const errorResponse = (status: HttpStatus, reason: QuoteErrorReason): Response =>
   Response.json({ error: reason }, { status });
@@ -18,18 +22,61 @@ const readAlpacaKeys = (): AlpacaKeys | null => {
   return keyId && secretKey ? { keyId, secretKey } : null;
 };
 
-const fetchAlpacaSnapshot = (symbol: string, keys: AlpacaKeys): Promise<Response> => {
-  const url = new URL(Api.alpacaSnapshotUrl(symbol));
-
-  url.searchParams.set(Api.params.feed, Api.alpacaFeed);
-
-  return fetch(url, {
+const fetchAlpaca = (url: URL, keys: AlpacaKeys): Promise<Response> =>
+  fetch(url, {
     headers: {
       [Api.headers.alpacaKeyId]: keys.keyId,
       [Api.headers.alpacaSecretKey]: keys.secretKey,
     },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
+
+const fetchAlpacaSnapshot = (symbol: string, keys: AlpacaKeys): Promise<Response> => {
+  const url = new URL(Api.alpacaSnapshotUrl(symbol));
+
+  url.searchParams.set(Api.params.feed, Api.alpacaFeed);
+
+  return fetchAlpaca(url, keys);
+};
+
+const fetchDailyBars = (symbol: string, keys: AlpacaKeys, now: number): Promise<Response> => {
+  const url = new URL(Api.alpacaDailyBarsUrl(symbol));
+
+  url.searchParams.set(Api.params.timeframe, Api.alpacaDailyTimeframe);
+  url.searchParams.set(Api.params.feed, Api.alpacaClosingFeed);
+  url.searchParams.set(Api.params.start, new Date(now - DAILY_BARS_LOOKBACK_MS).toISOString());
+  url.searchParams.set(Api.params.end, new Date(now - SIP_DELAY_MS).toISOString());
+
+  return fetchAlpaca(url, keys);
+};
+
+// The official consolidated close of the trading day before the trade, or null if Alpaca can't provide it.
+const readConsolidatedClose = async (symbol: string, tradeDay: number, keys: AlpacaKeys): Promise<number | null> => {
+  const cached = cachedCloses.get(symbol);
+
+  if (cached?.tradeDay === tradeDay) {
+    return cached.close;
+  }
+
+  try {
+    const response = await fetchDailyBars(symbol, keys, Date.now());
+    const bars = response.ok ? parseDailyBars(await readJson(response)) : null;
+    const close = bars === null ? null : pickPreviousClose(bars, tradeDay);
+
+    if (close === null) {
+      console.warn(Api.logs.closeFailed, symbol, response.status);
+
+      return null;
+    }
+
+    cachedCloses.set(symbol, { tradeDay, close });
+
+    return close;
+  } catch (error) {
+    console.warn(Api.logs.closeFailed, symbol, error);
+
+    return null;
+  }
 };
 
 const handleQuote = async (request: Request): Promise<Response> => {
@@ -82,7 +129,14 @@ const handleQuote = async (request: Request): Promise<Response> => {
     return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.Server);
   }
 
-  const quote = parseAlpacaSnapshot(symbol, await readJson(upstream));
+  const snapshot = parseAlpacaSnapshot(await readJson(upstream));
+
+  if (snapshot === null) {
+    return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.InvalidResponse);
+  }
+
+  const consolidatedClose = await readConsolidatedClose(symbol, toMarketDay(snapshot.tradeTime), keys);
+  const quote = toQuote(symbol, snapshot, consolidatedClose ?? snapshot.iexPreviousClose);
 
   if (quote === null) {
     return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.InvalidResponse);

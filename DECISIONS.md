@@ -19,13 +19,13 @@ A 75 s video recorded on the emulator during market hours, plus the APK on a Git
 ## Data
 
 ### 5. Alpaca's free IEX feed for prices
-Chose Alpaca's free real-time feed (200 calls a minute). The project started on Finnhub, but measuring it during market hours showed its free quote refreshes only every ~22 s, so prices looked stuck; Alpaca's trades are seconds old. Trade-off: IEX is one exchange, so prices can differ by cents from consolidated ones; the UI says "IEX real-time".
+Chose Alpaca's free real-time feed (200 calls a minute). The project started on Finnhub, but measuring it during market hours showed its free quote refreshes only every ~22 s, so prices looked stuck; Alpaca's trades are seconds old. The % change is measured against the official consolidated close of the previous trading day (Alpaca's SIP daily bars, free once 15 minutes old), not IEX's own last trade, which was off by up to 0.4 percentage points; live it now matches the consolidated reference exactly. Trade-off: the last price is an IEX trade, so it can differ by cents from a consolidated quote; the UI says "IEX real-time".
 
 ### 6. A Vercel function as the API proxy
 The keys stay on the server, and web and Android call one URL. It accepts GET only, checks the symbol against a strict pattern before calling Alpaca, and maps every failure to a status and reason. CORS is open so local web development can call it; CORS only binds browsers, so the real protection is the above. Trade-off: one more piece to deploy.
 
 ### 7. One request per symbol, polled every 3 s, cached 5 s at the CDN
-Each symbol has its own URL, so the CDN shares one cached answer per symbol across all users, and each row gets its own loading and error state. With a 5 s cache a symbol costs at most 12 Alpaca calls a minute, so the budget covers 16 different symbols at once; a list is capped at 12 (144 calls). A price is at most about 8 s old. Trade-off: more small requests than one batch call, but a batch would be cached per exact list and shared by nobody.
+Each symbol has its own URL, so the CDN shares one cached answer per symbol across all users, and each row gets its own loading and error state. With a 5 s cache a symbol costs at most 12 Alpaca calls a minute (the previous close is fetched once a day per symbol and kept in the function's memory), so the budget covers 16 different symbols at once; a list is capped at 12 (144 calls). A price is at most about 8 s old. Trade-off: more small requests than one batch call, but a batch would be cached per exact list and shared by nobody.
 
 ### 8. Polling with React Query, not WebSockets
 React Query gives retries (only for errors that can recover), cancellation, background pause and caching. Serverless functions can't hold a socket, and market data sockets send trades without the previous close. Trade-off: prices are a few seconds old; streaming through a relay server is the next step.

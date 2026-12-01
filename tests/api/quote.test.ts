@@ -9,6 +9,31 @@ const alpacaSnapshot = {
   prevDailyBar: { c: 352.57 },
 };
 
+// Consolidated daily bars: Monday's official close is 354, and today's partial bar must be ignored.
+const sipBars = {
+  bars: [
+    { t: '2026-11-27T05:00:00Z', c: 278.85 },
+    { t: '2026-11-30T05:00:00Z', c: 354 },
+    { t: '2026-12-01T05:00:00Z', c: 999 },
+  ],
+};
+
+let symbolCounter = 0;
+
+// The function keeps closes in memory per symbol, so each test uses its own symbol.
+const freshSymbol = (): string => {
+  symbolCounter += 1;
+
+  return `Q${String.fromCharCode(65 + symbolCounter)}`;
+};
+
+const mockAlpaca = (snapshotResponse: () => Response, barsResponse: () => Response = () => Response.json(sipBars)) =>
+  fetchMock.mockImplementation(async (url: URL) =>
+    String(url).includes('/snapshot') ? snapshotResponse() : barsResponse(),
+  );
+
+const barsCalls = (): number => fetchMock.mock.calls.filter(([url]) => String(url).includes('/bars')).length;
+
 const callQuote = (query: string, method = 'GET'): Promise<Response> =>
   handler.fetch(new Request(`https://test.local/api/quote${query}`, { method }));
 
@@ -29,31 +54,65 @@ afterEach(() => {
 });
 
 describe('api/quote', () => {
-  it('returns the quote with a CDN cache header', async () => {
-    fetchMock.mockResolvedValue(Response.json(alpacaSnapshot));
+  it('returns the quote, with the change against the consolidated close, and a CDN cache header', async () => {
+    const symbol = freshSymbol();
 
-    const response = await callQuote('?symbol=AAPL');
+    mockAlpaca(() => Response.json(alpacaSnapshot));
+
+    const response = await callQuote(`?symbol=${symbol}`);
     const body = await response.json();
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=5');
     expect(body).toEqual({
-      symbol: 'AAPL',
+      symbol,
       price: 350.71,
       changePercent: expect.any(Number),
       quoteTime: Date.UTC(2026, 11, 1, 16, 16, 36, 357),
     });
+    expect(body.changePercent).toBeCloseTo(((350.71 - 354) / 354) * 100, 6);
   });
 
-  it('asks for the IEX feed and sends the keys in headers, never in the URL', async () => {
-    fetchMock.mockResolvedValue(Response.json(alpacaSnapshot));
+  it('asks for the IEX trade and delayed consolidated daily bars, with the keys in headers only', async () => {
+    mockAlpaca(() => Response.json(alpacaSnapshot));
 
     await callQuote('?symbol=BRK.B');
 
-    const [url, init] = fetchMock.mock.calls[0];
+    const [snapshotUrl, init] = fetchMock.mock.calls[0];
+    const barsUrl = new URL(String(fetchMock.mock.calls[1][0]));
+    const end = Date.parse(barsUrl.searchParams.get('end') ?? '');
 
-    expect(String(url)).toBe('https://data.alpaca.markets/v2/stocks/BRK.B/snapshot?feed=iex');
+    expect(String(snapshotUrl)).toBe('https://data.alpaca.markets/v2/stocks/BRK.B/snapshot?feed=iex');
+    expect(barsUrl.pathname).toBe('/v2/stocks/BRK.B/bars');
+    expect(barsUrl.searchParams.get('feed')).toBe('sip');
+    expect(barsUrl.searchParams.get('timeframe')).toBe('1Day');
+    expect(Date.now() - end).toBeGreaterThanOrEqual(15 * 60 * 1000);
     expect(init.headers).toEqual({ 'APCA-API-KEY-ID': 'test-key-id', 'APCA-API-SECRET-KEY': 'test-secret' });
+  });
+
+  it('fetches the consolidated close once per symbol and trading day', async () => {
+    const symbol = freshSymbol();
+
+    mockAlpaca(() => Response.json(alpacaSnapshot));
+
+    await callQuote(`?symbol=${symbol}`);
+    await callQuote(`?symbol=${symbol}`);
+
+    expect(barsCalls()).toBe(1);
+  });
+
+  it.each([
+    ['fails', () => new Response(null, { status: 403 })],
+    ['has no earlier bar', () => Response.json({ bars: [] })],
+  ])('falls back to the IEX close when the consolidated close %s', async (_label, barsResponse) => {
+    mockAlpaca(() => Response.json(alpacaSnapshot), barsResponse);
+
+    const response = await callQuote(`?symbol=${freshSymbol()}`);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.changePercent).toBeCloseTo(((350.71 - 352.57) / 352.57) * 100, 6);
+    expect(console.warn).toHaveBeenCalled();
   });
 
   it.each(['', '?symbol=', '?symbol=aapl', '?symbol=TOOLONG', '?symbol=AAPL%3BDROP', '?other=AAPL'])(
@@ -125,7 +184,7 @@ describe('api/quote', () => {
   });
 
   it.each([
-    ['a quote', Response.json(alpacaSnapshot), '?symbol=AAPL'],
+    ['a quote', Response.json(alpacaSnapshot), `?symbol=${freshSymbol()}`],
     ['a not found error', Response.json({ message: 'no snapshot found for XXXX' }, { status: 404 }), '?symbol=XXXX'],
     ['a validation error', Response.json(alpacaSnapshot), '?symbol=bad'],
   ])('allows any origin on %s, so the browser can read it', async (_label, upstream, query) => {

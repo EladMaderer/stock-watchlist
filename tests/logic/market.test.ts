@@ -1,4 +1,4 @@
-import { getMarketSession } from '../../src/logic/market';
+import { getMarketSession, toMarketDay } from '../../src/logic/market';
 
 const utc = (month: number, day: number, hour: number, minute = 0) => Date.UTC(2026, month - 1, day, hour, minute);
 
@@ -18,5 +18,16 @@ describe('getMarketSession', () => {
     ['the evening before the Juneteenth closure', utc(6, 18, 21), false, utc(6, 22, 13, 30), utc(6, 22, 20)],
   ])('%s', (_label, now, isOpen, opensAt, closesAt) => {
     expect(getMarketSession(now)).toEqual({ isOpen, opensAt, closesAt });
+  });
+});
+
+describe('toMarketDay', () => {
+  it.each([
+    ['a New York afternoon', Date.UTC(2026, 11, 1, 20, 0), Date.UTC(2026, 11, 1)],
+    ['late evening in New York, already the next day in UTC', Date.UTC(2026, 11, 2, 3, 0), Date.UTC(2026, 11, 1)],
+    ['just after midnight in New York', Date.UTC(2026, 11, 2, 5, 30), Date.UTC(2026, 11, 2)],
+    ["a daily bar's timestamp", Date.parse('2026-11-30T05:00:00Z'), Date.UTC(2026, 10, 30)],
+  ])('%s', (_label, time, expected) => {
+    expect(toMarketDay(time)).toBe(expected);
   });
 });

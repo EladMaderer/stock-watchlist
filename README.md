@@ -46,7 +46,7 @@ Vercel deploys the web app and `api/` on every push to `main`, with the two Alpa
 ## Tech choices
 
 - **Expo + react-native-web:** one codebase for Android and web, so every screen is built once; platform files only where UX differs (swipe on Android, a button on web). Trade-off: the web output is generic `div`s, and every library must support web.
-- **Alpaca's free IEX feed:** real-time trades, 200 calls a minute. Finnhub was replaced after measuring that its free quote refreshes only every ~22 s.
+- **Alpaca's free data:** real-time IEX trades, with the % change against the official consolidated close; 200 calls a minute. Finnhub was replaced after measuring that its free quote refreshes only every ~22 s.
 - **A Vercel function as a proxy:** keeps the API keys off the client, and caches each symbol at the CDN for 5 s so all users share one upstream call.
 - **TanStack Query:** polling, retries, cancellation, pausing in the background and offline, and a saved snapshot for offline launches.
 

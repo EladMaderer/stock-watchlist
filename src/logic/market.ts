@@ -40,6 +40,9 @@ const toMoment = (day: number, minutes: number): number => {
   return wallTime - offsetAt(wallTime - offsetAt(wallTime));
 };
 
+// A New York calendar day as a UTC-midnight key, comparable across time zones.
+export const toMarketDay = (time: number): number => toMarketClock(time).day;
+
 const isTradingDay = (day: number): boolean => {
   const weekday = new Date(day).getUTCDay();
 

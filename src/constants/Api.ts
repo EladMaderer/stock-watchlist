@@ -6,14 +6,21 @@ export const Api = {
   quotePath: '/api/quote',
   alpacaSnapshotUrl: (symbol: string) =>
     `https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/snapshot`,
+  alpacaDailyBarsUrl: (symbol: string) =>
+    `https://data.alpaca.markets/v2/stocks/${encodeURIComponent(symbol)}/bars`,
   methods: {
     get: 'GET',
   },
   params: {
     symbol: 'symbol',
     feed: 'feed',
+    timeframe: 'timeframe',
+    start: 'start',
+    end: 'end',
   },
   alpacaFeed: 'iex',
+  alpacaClosingFeed: 'sip',
+  alpacaDailyTimeframe: '1Day',
   headers: {
     allow: 'Allow',
     allowOrigin: 'Access-Control-Allow-Origin',
@@ -29,5 +36,6 @@ export const Api = {
     upstreamStatus: 'Alpaca responded with status',
     rateLimited: 'Alpaca rate limit hit for',
     upstreamFailed: 'Alpaca request failed for',
+    closeFailed: 'Consolidated close unavailable, using the IEX close for',
   },
 } as const;
