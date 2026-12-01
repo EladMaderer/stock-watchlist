@@ -14,10 +14,22 @@ export const isValidSymbol = (symbol: string): boolean => SYMBOL_PATTERN.test(sy
 const isQuoteErrorReason = (value: string): value is QuoteErrorReason =>
   includes(Object.values(QuoteErrorReason), value);
 
+const NON_RETRYABLE_REASONS: readonly QuoteErrorReason[] = [
+  QuoteErrorReason.InvalidSymbol,
+  QuoteErrorReason.NotFound,
+  QuoteErrorReason.NotAvailable,
+];
+
 export const createQuoteError = (reason: QuoteErrorReason): Error => new Error(reason);
 
 export const getQuoteErrorReason = (error: unknown): QuoteErrorReason | null =>
   error instanceof Error && isQuoteErrorReason(error.message) ? error.message : null;
+
+export const isRetryableError = (error: unknown): boolean => {
+  const reason = getQuoteErrorReason(error);
+
+  return reason !== null && !includes(NON_RETRYABLE_REASONS, reason);
+};
 
 export const readJson = async (response: Response): Promise<unknown> => {
   try {

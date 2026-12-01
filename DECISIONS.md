@@ -141,3 +141,24 @@ One entry per decision, added in the step it was made.
 - Chose: A, set once around the whole handler so error responses carry it too (otherwise the browser hides a 404 or 429 from the app).
 - Why: one header, the same setup for local web and Android, nothing extra to run. CORS only restricts browsers, so limiting it to localhost would add no protection: curl and servers can already call the API. What protects it is GET only, strict symbol validation, the server-side key and the CDN cache.
 - Trade-off: other sites' JavaScript can call our API and use the shared Finnhub budget. Local development uses the production API.
+
+## 21. NetInfo tells React Query when the device is offline
+- Context: React Query's `onlineManager` pauses queries while offline and refetches on reconnect, which is exactly the offline-first rule. On web it listens to the browser's online and offline events itself; on React Native it has no such events and assumes it is always online.
+- Options: A) `@react-native-community/netinfo` wired to `onlineManager`  B) no library: browser events on web, failed requests on Android
+- Chose: A
+- Why: offline behaves the same on both platforms: queries pause instead of failing, the offline banner shows, and everything refetches on reconnect. It's included in Expo Go, supports web, and is the pairing React Query documents for React Native.
+- Trade-off: one more dependency. Without it, Android would retry failing requests and show "Prices delayed" instead of "Offline".
+
+## 22. React Query's persister saves the price snapshot
+- Context: on launch, and with no network, the app should show the last prices at once with their time, then refresh.
+- Options: A) the official persister (`@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister`) saving the query cache to AsyncStorage  B) our own snapshot saved after each fetch and fed back as initial data
+- Chose: A, with `buster` set to the snapshot storage version and a `maxAge`.
+- Why: the standard solution, with less code to own. Restore timing (before the first render) and throttled saves are handled for us, and each quote keeps its `dataUpdatedAt`, which gives "Showing prices from 14:32".
+- Trade-off: two dependencies, and the stored format belongs to the library, so restored data isn't run through our validators; `buster` and `maxAge` drop incompatible or old caches instead.
+
+## 23. Add is disabled while offline
+- Context: adding a stock checks with the API that the symbol exists and is on the free plan before saving it. Offline, that check can't run.
+- Options: A) disable Add while offline, with a short hint  B) queue the add and verify it when the network returns
+- Chose: A. Remove still works offline, since it is local.
+- Why: the smallest correct behavior. Only verified symbols ever reach the list, and offline first stays in scope.
+- Trade-off: the user can't add while offline. B would need a third row state (pending, unverified), a persisted queue, and a delayed "that symbol wasn't real" message, for a rare case.

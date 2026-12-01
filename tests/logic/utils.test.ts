@@ -5,6 +5,7 @@ import {
   getQuoteErrorReason,
   isFiniteNumber,
   isRecord,
+  isRetryableError,
   isStale,
   isValidSymbol,
   normalizeSymbol,
@@ -152,5 +153,24 @@ describe('isStale', () => {
     ['updated a minute ago', now - 60_000, true],
   ])('%s -> %p', (_label, lastUpdatedAt, expected) => {
     expect(isStale(lastUpdatedAt, now)).toBe(expected);
+  });
+});
+
+describe('isRetryableError', () => {
+  it.each([
+    [QuoteErrorReason.Server, true],
+    [QuoteErrorReason.RateLimited, true],
+    [QuoteErrorReason.Timeout, true],
+    [QuoteErrorReason.Network, true],
+    [QuoteErrorReason.InvalidResponse, true],
+    [QuoteErrorReason.NotFound, false],
+    [QuoteErrorReason.NotAvailable, false],
+    [QuoteErrorReason.InvalidSymbol, false],
+  ])('%p -> %p', (reason, expected) => {
+    expect(isRetryableError(createQuoteError(reason))).toBe(expected);
+  });
+
+  it('does not retry errors that carry no reason', () => {
+    expect(isRetryableError(new Error('aborted'))).toBe(false);
   });
 });
