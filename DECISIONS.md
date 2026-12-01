@@ -13,8 +13,8 @@ One entry per decision, added in the step it was made.
 - Context: the assignment asks for a free external API, and prices must refresh automatically, which costs calls.
 - Options: A) Finnhub  B) Alpha Vantage
 - Chose: A
-- Why: the quote endpoint returns last price, percent change and a timestamp in one call. The free plan allows 60 calls per minute (finnhub.io/pricing, checked 2026-12-01). Alpha Vantage's free daily limit is too low for auto refresh.
-- Trade-off: as far as we know the free tier covers US stocks only, so no TASE securities (to be verified in slice 2). One shared key means all users share one rate limit (see the poll interval decision).
+- Why: the quote endpoint returns last price, percent change and a timestamp in one call. The free plan allows 60 calls per minute (finnhub.io/pricing), plus a cap of 30 calls per second for all plans, and returns 429 above either (finnhub.io/docs/api, checked 2026-12-01). The key can be sent as an `X-Finnhub-Token` header, which keeps it out of URLs and logs. Alpha Vantage's free daily limit is too low for auto refresh.
+- Trade-off: the quote endpoint covers US stocks only (stated in the docs), so no TASE securities. One shared key means all users share one rate limit (see the poll interval decision).
 
 ## 3. A Vercel serverless function proxies Finnhub
 - Context: the Finnhub key can't ship inside a web bundle or an APK.
@@ -28,7 +28,7 @@ One entry per decision, added in the step it was made.
 - Options: A) polling with `refetchInterval`  B) Finnhub's WebSocket
 - Chose: A, paused while the app is in the background
 - Why: a serverless function can't hold a long-lived socket, so B means either putting the key in the app (it goes in the socket URL) or running a separate relay server. Finnhub's socket also sends trades only, so percent change would still need the REST quote. Polling meets the requirement and gets retries, caching and background pause from React Query.
-- Trade-off: prices can be up to one interval old, and calls are made even when nothing changed. A real trading screen would use a relay server: one upstream socket, fanned out to clients, rendered once per frame. Listed under "Next steps".
+- Trade-off: prices can be up to one interval old, and calls are made even when nothing changed. A real trading screen would use a relay server: one upstream socket, fanned out to clients, rendered once per frame. Listed under "Next steps". Finnhub's docs say constant polling is not recommended; the per-symbol CDN cache (decision 14) means Finnhub sees at most one call per symbol per cache period, however many clients poll.
 
 ## 5. AsyncStorage for the watchlist and the price snapshot
 - Context: the symbols and the last prices must survive a restart, on Android and web.
@@ -113,3 +113,17 @@ One entry per decision, added in the step it was made.
 - Chose: A. AAPL, MSFT, NVDA, AMZN, GOOGL, TSLA.
 - Why: familiar, heavily traded companies whose prices move all session. TSLA is volatile, so updates are easy to see. Scope stays US stocks only.
 - Trade-off: no Israeli securities, which is Colmex's home market. The user can still type any symbol the API returns a quote for; we don't check the security type, because that would cost an extra API call per add.
+
+## 17. String enums for union tags, and every string in Strings.ts
+- Context: union tags (`status`, `reason`, `kind`) and UI text would otherwise be string literals scattered through the code.
+- Options: A) inline literals  B) const objects with `as const`  C) TypeScript string enums for tags in `src/constants/Enums.ts`, plus `src/constants/Strings.ts` for all other strings, UI text included
+- Chose: C
+- Why: one named value works in both types and runtime code, narrowing still works, and a typo is a compile error instead of a silent mismatch. All text in one file is easy to review, and tests assert against the same constants.
+- Trade-off: enums are TypeScript-only runtime code (some teams avoid them), and reading a screen means jumping to `Strings.ts` to see its text. Regular enums only: `const enum` doesn't work with Babel.
+
+## 18. lodash predicates instead of typeof
+- Context: validating `unknown` data (Finnhub, our API, AsyncStorage) needs many type checks.
+- Options: A) `typeof` checks  B) lodash with per-method imports (`lodash/isString`)  C) lodash with named imports from `lodash`
+- Chose: C
+- Why: `isString(x)` reads better than `typeof x === 'string'`, and `import { isString } from 'lodash'` is the simplest import form.
+- Trade-off: one more dependency, and the whole of lodash (about 70 KB minified) goes into the web bundle, because Metro can't strip unused code from lodash's CommonJS build. Per-method imports (B) would fix that if bundle size matters. lodash's `isFinite` and `isPlainObject` aren't TypeScript type guards, so a small `isRecord` guard stays.

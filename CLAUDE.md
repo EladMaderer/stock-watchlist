@@ -105,14 +105,14 @@ Present options, recommend, and wait. Don't decide these alone.
 ## TypeScript
 
 - Always TypeScript, strict mode. `.ts` / `.tsx` only.
-- No `any`. Outside data is `unknown` until checked: the Finnhub response, the proxy's response, and anything read from AsyncStorage. No non-null `!`: narrow instead.
-- `interface` for props and object shapes, `type` for unions. Model state as a union:
+- No `any`. Outside data is `unknown` until checked: the Finnhub response, the proxy's response, and anything read from AsyncStorage. No non-null `!`: narrow instead. Check types with lodash predicates (`import { isString } from 'lodash'`), not `typeof`.
+- `type` for everything (object shapes and unions), no `interface`. String `enum`s for union tags (no inline tag strings), in `src/constants/Enums.ts`. All types live in `src/types/`. Model state as a union:
 
 ```ts
 type QuoteState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'success'; quote: Quote; isStale: boolean };
+  | { status: QuoteStatus.Loading }
+  | { status: QuoteStatus.Error; reason: QuoteErrorReason }
+  | { status: QuoteStatus.Success; quote: Quote; isStale: boolean };
 ```
 
 - Arrow-function consts for everything, components and hooks included. No `function` declarations.
@@ -120,7 +120,7 @@ type QuoteState =
 - Naming: camelCase, PascalCase for components, `useXyz` for hooks, `SCREAMING_SNAKE` for module constants. Specific names (`StockRow`, not `Item`).
 - Comments only for "why", never for "what".
 - No premature abstraction: extract a helper when it's used twice, not before.
-- Business values go in `src/constants.ts`: poll interval, max symbols, default symbols, storage keys, API base URL. UI text stays inline.
+- Business values go in `src/constants/Constants.ts`: poll interval, max symbols, default symbols, storage keys, API base URL. Every other string, UI text included, goes in `src/constants/Strings.ts`. No inline string literals.
 
 ## Architecture
 
@@ -142,7 +142,7 @@ type QuoteState =
 api/
   quote.ts          Vercel function: validates the symbol, calls Finnhub with the server key
 src/
-  types.ts          the data shapes, written first
+  types/            types.ts: the data shapes, written first
   constants/        Constants.ts, Strings.ts
   theme.ts          colors, spacing, font sizes
   api/              client calls to our proxy: res.ok, timeout, validate the response
