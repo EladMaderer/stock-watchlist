@@ -92,3 +92,24 @@ One entry per decision, added in the step it was made.
 - Chose: C. If a free BrowserStack account can't share the app with the reviewer, we fall back to B.
 - Why: the reviewer suggested BrowserStack, and an interactive app shows more than a video. The APK is a real app, without the Expo Go dev tool around it.
 - Trade-off: a release build to produce (local Gradle with Android Studio's bundled JDK, or EAS in the cloud, decided in slice 9), and the API URL is baked into the APK at build time.
+
+## 14. One request per symbol, cached briefly at the CDN
+- Context: every client shares one Finnhub key (60 calls per minute), and each row needs its own loading and error state.
+- Options: A) `/api/quote?symbol=X`, one query per symbol with `useQueries`  B) one batch endpoint `/api/quotes?symbols=...`
+- Chose: A, with a short `s-maxage` cache on each response so Vercel's CDN shares it across clients.
+- Why: calls to Finnhub depend on how many different symbols are watched, not on how many people use the app, because the CDN serves the same cached response to everyone watching that symbol. One bad symbol fails only its own row. B's cache is keyed by the exact list, so users with different lists share nothing, and one slow symbol delays the whole response.
+- Trade-off: N small requests per poll per client (to the CDN, not to Finnhub), and a price can be up to one cache period plus one poll interval old.
+
+## 15. Poll and cache every 10 seconds, at most 8 symbols per list
+- Context: one Finnhub key, 60 calls per minute, shared by every client. With decision 14 each different symbol costs 60 / (cache seconds) calls per minute, however many people watch it.
+- Options: A) 10 s with at most 6 symbols  B) 10 s with at most 8  C) 15 s with at most 10  D) 30 s with at most 20
+- Chose: B. `refetchInterval` 10 s, `s-maxage` 10 s, `MAX_SYMBOLS` 8, 6 default symbols.
+- Why: fresher prices (at most about 20 s old: one cache period plus one poll). The budget covers 10 different symbols at once across all users. The 6 defaults cost 36 calls per minute no matter how many people watch them, and one user alone uses at most 48. A was rejected because 6 defaults would fill the list and block "add" on first launch.
+- Trade-off: a group adding many different symbols at the same time can go over 60, and Finnhub answers 429. Affected rows show "Prices delayed. Retrying..." and recover with backoff. The reviewer alone and the demo video stay well under the limit. If 429s show up in practice, the fix is one constant (C).
+
+## 16. Default watchlist: 6 US stocks
+- Context: the list needs at least 5 securities on first launch (decision 10), and Colmex's own market is Israeli.
+- Options: A) US stocks only  B) US stocks plus an ETF (SPY)  C) include TASE or crypto symbols
+- Chose: A. AAPL, MSFT, NVDA, AMZN, GOOGL, TSLA.
+- Why: familiar, heavily traded companies whose prices move all session. TSLA is volatile, so updates are easy to see. Scope stays US stocks only.
+- Trade-off: no Israeli securities, which is Colmex's home market. The user can still type any symbol the API returns a quote for; we don't check the security type, because that would cost an extra API call per add.

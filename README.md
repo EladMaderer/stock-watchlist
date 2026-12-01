@@ -11,7 +11,7 @@ Status: Done, In progress, Not started.
 
 | # | Requirement | Where in code | How verified | Status |
 |---|---|---|---|---|
-| F1 | At least 5 securities in the list | TBD | Screen test renders at least 5 rows; live link | Not started |
+| F1 | At least 5 securities in the list | `DEFAULT_SYMBOLS` in `src/constants/Constants.ts` | Screen test renders at least 5 rows; live link | In progress |
 | F2 | Symbol, last price and % change on each row | TBD | Format table tests, `StockRow` test, screen test; live link | Not started |
 | F3 | Data from a free external API | TBD | Function validation and parsing tests; live link | Not started |
 | F4 | Prices update automatically | TBD | Polling test; video in market hours | Not started |
