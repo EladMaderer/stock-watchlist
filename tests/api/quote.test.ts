@@ -18,6 +18,20 @@ const sipBars = {
   ],
 };
 
+// Tuesday 2026-12-01: the session runs 14:30-21:00 UTC, and its official close is final from 21:21.
+const DURING_SESSION = '2026-12-01T16:20:00Z';
+const AFTER_CLOSE = '2026-12-01T22:00:00Z';
+
+const closedSipBars = {
+  bars: [
+    { t: '2026-11-27T05:00:00Z', c: 278.85 },
+    { t: '2026-11-30T05:00:00Z', c: 354 },
+    { t: '2026-12-01T05:00:00Z', c: 351.19 },
+  ],
+};
+
+const setNow = (iso: string) => jest.spyOn(Date, 'now').mockReturnValue(Date.parse(iso));
+
 let symbolCounter = 0;
 
 // The function keeps closes in memory per symbol, so each test uses its own symbol.
@@ -43,6 +57,7 @@ beforeEach(() => {
   process.env.ALPACA_API_KEY_ID = 'test-key-id';
   process.env.ALPACA_API_SECRET_KEY = 'test-secret';
   fetchMock = jest.spyOn(globalThis, 'fetch');
+  setNow(DURING_SESSION);
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -99,6 +114,61 @@ describe('api/quote', () => {
     await callQuote(`?symbol=${symbol}`);
 
     expect(barsCalls()).toBe(1);
+  });
+
+  it('after the close, returns the official close against the day before, timed at the bell', async () => {
+    setNow(AFTER_CLOSE);
+    mockAlpaca(
+      () => Response.json({ ...alpacaSnapshot, latestTrade: { ...alpacaSnapshot.latestTrade, p: 351.49 } }),
+      () => Response.json(closedSipBars),
+    );
+
+    const body = await (await callQuote(`?symbol=${freshSymbol()}`)).json();
+
+    expect(body.price).toBe(351.19);
+    expect(body.changePercent).toBeCloseTo(((351.19 - 354) / 354) * 100, 6);
+    expect(body.quoteTime).toBe(Date.UTC(2026, 11, 1, 21));
+  });
+
+  it.each([
+    ['before the close is final', '2026-12-01T21:10:00Z', '2026-12-01T20:59:58Z', 350.71],
+    ['the next morning, before the open', '2026-12-02T13:00:00Z', '2026-12-02T12:30:00Z', 351.19],
+  ])('%s', async (_label, now, tradeTime, expectedPrice) => {
+    setNow(now);
+    mockAlpaca(
+      () => Response.json({ ...alpacaSnapshot, latestTrade: { ...alpacaSnapshot.latestTrade, t: tradeTime } }),
+      () => Response.json(closedSipBars),
+    );
+
+    const body = await (await callQuote(`?symbol=${freshSymbol()}`)).json();
+
+    expect(body.price).toBe(expectedPrice);
+  });
+
+  it('keeps the IEX trade when the bars lack the closed session', async () => {
+    setNow(AFTER_CLOSE);
+    mockAlpaca(
+      () => Response.json(alpacaSnapshot),
+      () => Response.json({ bars: closedSipBars.bars.slice(0, 2) }),
+    );
+
+    const body = await (await callQuote(`?symbol=${freshSymbol()}`)).json();
+
+    expect(body.price).toBe(350.71);
+  });
+
+  it('fetches the bars again once the close becomes final, then reuses them', async () => {
+    const symbol = freshSymbol();
+
+    mockAlpaca(() => Response.json(alpacaSnapshot));
+
+    await callQuote(`?symbol=${symbol}`);
+    setNow(AFTER_CLOSE);
+    await callQuote(`?symbol=${symbol}`);
+    setNow('2026-12-02T13:00:00Z');
+    await callQuote(`?symbol=${symbol}`);
+
+    expect(barsCalls()).toBe(2);
   });
 
   it.each([

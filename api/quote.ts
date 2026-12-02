@@ -1,13 +1,19 @@
 import { Api } from '../src/constants/Api';
 import { DAILY_BARS_LOOKBACK_MS, SIP_DELAY_MS, UPSTREAM_TIMEOUT_MS } from '../src/constants/Constants';
 import { HttpStatus, QuoteErrorReason } from '../src/constants/Enums';
-import { toMarketDay } from '../src/logic/market';
-import { parseAlpacaSnapshot, parseDailyBars, pickPreviousClose, toQuote } from '../src/logic/parseAlpacaSnapshot';
+import { getLatestSessionDay, isCloseFinal, toMarketDay } from '../src/logic/market';
+import {
+  parseAlpacaSnapshot,
+  parseDailyBars,
+  pickPreviousClose,
+  toClosedQuote,
+  toQuote,
+} from '../src/logic/parseAlpacaSnapshot';
 import { isValidSymbol, readJson } from '../src/logic/utils';
-import { AlpacaKeys, CachedClose } from '../src/types/types';
+import { AlpacaKeys, CachedBars, DailyBar, Quote } from '../src/types/types';
 
-// A previous close changes once a day, so a warm instance keeps it instead of asking Alpaca on every cache miss.
-const cachedCloses = new Map<string, CachedClose>();
+// Daily closes change about twice a day, so a warm instance keeps them instead of asking Alpaca on every cache miss.
+const cachedBars = new Map<string, CachedBars>();
 
 const errorResponse = (status: HttpStatus, reason: QuoteErrorReason): Response =>
   Response.json({ error: reason }, { status });
@@ -49,34 +55,44 @@ const fetchDailyBars = (symbol: string, keys: AlpacaKeys, now: number): Promise<
   return fetchAlpaca(url, keys);
 };
 
-// The official consolidated close of the trading day before the trade, or null if Alpaca can't provide it.
-const readConsolidatedClose = async (symbol: string, tradeDay: number, keys: AlpacaKeys): Promise<number | null> => {
-  const cached = cachedCloses.get(symbol);
+// The bars only change when a session starts or its close becomes final, so that pair is the cache key.
+const readDailyBars = async (
+  symbol: string,
+  keys: AlpacaKeys,
+  now: number,
+  sessionDay: number,
+  isFinal: boolean,
+): Promise<DailyBar[] | null> => {
+  const cached = cachedBars.get(symbol);
 
-  if (cached?.tradeDay === tradeDay) {
-    return cached.close;
+  if (cached?.sessionDay === sessionDay && cached.isCloseFinal === isFinal) {
+    return cached.bars;
   }
 
   try {
-    const response = await fetchDailyBars(symbol, keys, Date.now());
+    const response = await fetchDailyBars(symbol, keys, now);
     const bars = response.ok ? parseDailyBars(await readJson(response)) : null;
-    const close = bars === null ? null : pickPreviousClose(bars, tradeDay);
 
-    if (close === null) {
+    if (bars === null) {
       console.warn(Api.logs.closeFailed, symbol, response.status);
 
       return null;
     }
 
-    cachedCloses.set(symbol, { tradeDay, close });
+    cachedBars.set(symbol, { sessionDay, isCloseFinal: isFinal, bars });
 
-    return close;
+    return bars;
   } catch (error) {
     console.warn(Api.logs.closeFailed, symbol, error);
 
     return null;
   }
 };
+
+const quoteResponse = (quote: Quote): Response =>
+  Response.json(quote, {
+    headers: { [Api.headers.cacheControl]: Api.cacheControlValue },
+  });
 
 const handleQuote = async (request: Request): Promise<Response> => {
   if (request.method !== Api.methods.get) {
@@ -134,16 +150,29 @@ const handleQuote = async (request: Request): Promise<Response> => {
     return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.InvalidResponse);
   }
 
-  const consolidatedClose = await readConsolidatedClose(symbol, toMarketDay(snapshot.tradeTime), keys);
+  const now = Date.now();
+  const sessionDay = getLatestSessionDay(now);
+  const isFinal = isCloseFinal(sessionDay, now);
+  const bars = await readDailyBars(symbol, keys, now, sessionDay, isFinal);
+  const closedQuote = isFinal && bars !== null ? toClosedQuote(symbol, bars, sessionDay) : null;
+
+  if (closedQuote !== null) {
+    return quoteResponse(closedQuote);
+  }
+
+  const consolidatedClose = bars === null ? null : pickPreviousClose(bars, toMarketDay(snapshot.tradeTime));
+
+  if (bars !== null && consolidatedClose === null) {
+    console.warn(Api.logs.closeFailed, symbol);
+  }
+
   const quote = toQuote(symbol, snapshot, consolidatedClose ?? snapshot.iexPreviousClose);
 
   if (quote === null) {
     return errorResponse(HttpStatus.BadGateway, QuoteErrorReason.InvalidResponse);
   }
 
-  return Response.json(quote, {
-    headers: { [Api.headers.cacheControl]: Api.cacheControlValue },
-  });
+  return quoteResponse(quote);
 };
 
 const handleWithCors = async (request: Request): Promise<Response> => {

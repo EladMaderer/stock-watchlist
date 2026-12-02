@@ -4,7 +4,13 @@ import {
   REQUEST_TIMEOUT_MS,
   STALE_AFTER_MS,
 } from '../../src/constants/Constants';
-import { getMarketSession, getPollInterval, toMarketDay } from '../../src/logic/market';
+import {
+  getLatestSessionDay,
+  getMarketSession,
+  getPollInterval,
+  isCloseFinal,
+  toMarketDay,
+} from '../../src/logic/market';
 
 const utc = (month: number, day: number, hour: number, minute = 0) => Date.UTC(2026, month - 1, day, hour, minute);
 
@@ -41,6 +47,35 @@ describe('toMarketDay', () => {
     ["a daily bar's timestamp", Date.parse('2026-11-30T05:00:00Z'), Date.UTC(2026, 10, 30)],
   ])('%s', (_label, time, expected) => {
     expect(toMarketDay(time)).toBe(expected);
+  });
+});
+
+describe('getLatestSessionDay', () => {
+  const day = (month: number, date: number) => Date.UTC(2026, month - 1, date);
+
+  it.each([
+    ['during the session', utc(12, 1, 15), day(12, 1)],
+    ['after the close', utc(12, 1, 22), day(12, 1)],
+    ['the next morning, before the open', utc(12, 2, 13), day(12, 1)],
+    ['on a Saturday', utc(12, 5, 12), day(12, 4)],
+    ['Monday before the open', utc(12, 7, 13), day(12, 4)],
+    ['the day after Thanksgiving, before the open', utc(11, 27, 13), day(11, 25)],
+  ])('%s', (_label, now, expected) => {
+    expect(getLatestSessionDay(now)).toBe(expected);
+  });
+});
+
+describe('isCloseFinal', () => {
+  const tuesday = Date.UTC(2026, 11, 1);
+
+  it.each([
+    ['during the session', utc(12, 1, 15), false],
+    ['at the bell', utc(12, 1, 21), false],
+    ['20 minutes after the bell', utc(12, 1, 21, 20), false],
+    ['21 minutes after the bell', utc(12, 1, 21, 21), true],
+    ['the next morning', utc(12, 2, 13), true],
+  ])('%s', (_label, now, expected) => {
+    expect(isCloseFinal(tuesday, now)).toBe(expected);
   });
 });
 

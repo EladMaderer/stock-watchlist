@@ -1,4 +1,10 @@
-import { parseAlpacaSnapshot, parseDailyBars, pickPreviousClose, toQuote } from '../../src/logic/parseAlpacaSnapshot';
+import {
+  parseAlpacaSnapshot,
+  parseDailyBars,
+  pickPreviousClose,
+  toClosedQuote,
+  toQuote,
+} from '../../src/logic/parseAlpacaSnapshot';
 
 const snapshot = {
   symbol: 'AAPL',
@@ -90,5 +96,31 @@ describe('toQuote', () => {
 
   it('has no quote without a previous close', () => {
     expect(toQuote('AAPL', parsed, null)).toBeNull();
+  });
+});
+
+describe('toClosedQuote', () => {
+  const bars = [
+    { day: day('2026-11-30'), close: 354 },
+    { day: day('2026-12-01'), close: 351.19 },
+  ];
+
+  it("uses the session's official close against the one before, timed at the bell", () => {
+    const quote = toClosedQuote('AAPL', bars, day('2026-12-01'));
+
+    expect(quote).toEqual({
+      symbol: 'AAPL',
+      price: 351.19,
+      changePercent: expect.any(Number),
+      quoteTime: Date.UTC(2026, 11, 1, 21),
+    });
+    expect(quote?.changePercent).toBeCloseTo(-0.7938, 4);
+  });
+
+  it.each([
+    ['the session has no bar yet', day('2026-12-02')],
+    ['there is no earlier bar', day('2026-11-30')],
+  ])('has no quote when %s', (_label, sessionDay) => {
+    expect(toClosedQuote('AAPL', bars, sessionDay)).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
-import { isArray, isNull, isString, last } from 'lodash';
+import { find, isArray, isNull, isString, last } from 'lodash';
 
 import { PERCENT } from '../constants/Constants';
 import { AlpacaSnapshot, DailyBar, Quote } from '../types/types';
-import { toMarketDay } from './market';
+import { getSessionCloseTime, toMarketDay } from './market';
 import { isFiniteNumber, isRecord } from './utils';
 
 const parseTime = (value: unknown): number | null => {
@@ -54,15 +54,24 @@ export const parseDailyBars = (raw: unknown): DailyBar[] | null => {
 export const pickPreviousClose = (bars: DailyBar[], tradeDay: number): number | null =>
   last(bars.filter((bar) => bar.day < tradeDay))?.close ?? null;
 
-export const toQuote = (symbol: string, snapshot: AlpacaSnapshot, previousClose: number | null): Quote | null => {
-  if (previousClose === null) {
+const buildQuote = (symbol: string, price: number, quoteTime: number, previousClose: number): Quote => ({
+  symbol,
+  price,
+  changePercent: ((price - previousClose) / previousClose) * PERCENT,
+  quoteTime,
+});
+
+export const toQuote = (symbol: string, snapshot: AlpacaSnapshot, previousClose: number | null): Quote | null =>
+  previousClose === null ? null : buildQuote(symbol, snapshot.price, snapshot.tradeTime, previousClose);
+
+// After the close: the session's official close against the one before, as other quote sites show it.
+export const toClosedQuote = (symbol: string, bars: DailyBar[], sessionDay: number): Quote | null => {
+  const sessionBar = find(bars, (bar) => bar.day === sessionDay);
+  const previousClose = pickPreviousClose(bars, sessionDay);
+
+  if (sessionBar === undefined || previousClose === null) {
     return null;
   }
 
-  return {
-    symbol,
-    price: snapshot.price,
-    changePercent: ((snapshot.price - previousClose) / previousClose) * PERCENT,
-    quoteTime: snapshot.tradeTime,
-  };
+  return buildQuote(symbol, sessionBar.close, getSessionCloseTime(sessionDay), previousClose);
 };

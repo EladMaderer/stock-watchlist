@@ -100,6 +100,8 @@ export const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = {
 
 // The free plan serves consolidated (SIP) data only when it is at least 15 minutes old.
 export const SIP_DELAY_MS = 16 * MS_PER_MINUTE;
+// Margin after the bell for the closing auction print to reach the daily bar.
+export const CLOSE_SETTLE_MS = 5 * MS_PER_MINUTE;
 export const DAILY_BARS_LOOKBACK_MS = 10 * MS_PER_DAY;
 
 export const APP_STATE_CHANGE_EVENT = 'change';

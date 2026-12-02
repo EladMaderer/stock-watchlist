@@ -112,7 +112,8 @@ export type DailyBar = {
   close: number;
 };
 
-export type CachedClose = {
-  tradeDay: number;
-  close: number;
+export type CachedBars = {
+  sessionDay: number;
+  isCloseFinal: boolean;
+  bars: DailyBar[];
 };

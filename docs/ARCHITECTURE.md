@@ -23,7 +23,8 @@ Alpaca (free plan): latest IEX trade + consolidated previous close
 - **Client:** polls every 3 s (15 s while the market is closed), times out after 8 s, passes React Query's cancel signal, checks `res.ok`, and validates the response.
 - **CDN:** caches successful answers for 5 s, shared by all users; errors are never cached.
 - **Function:** GET only; validates the symbol before calling Alpaca; 5 s timeout; maps 404 to "not found", 429 to "rate limited", other failures to "server".
-- **% change:** against the official consolidated close of the last trading day before the trade's New York date (Alpaca's SIP daily bars). It is fetched once per symbol per day by each warm function instance and kept in its memory (a cold start or a parallel instance fetches it again); if it's unavailable, IEX's own close is used and the fallback is logged.
+- **% change:** against the official consolidated close of the last trading day before the trade's New York date (Alpaca's SIP daily bars). Each warm function instance keeps the bars per symbol and fetches them again only when a session starts or its close becomes final (a cold start or a parallel instance fetches them again); if they're unavailable, IEX's own close is used and the fallback is logged.
+- **After the close:** once the session's official close is final (16:00 New York time, plus the 15 min free-plan delay and a 5 min margin), the price is that close and the % is against the session before, so after-hours IEX trades never show.
 - **Retries:** up to 3 with backoff, only for errors that can recover (server, rate limit, timeout, network).
 - **Budget:** Alpaca allows 200 calls a minute; each symbol costs at most 12, so 16 different symbols fit at once, and a list is capped at 12. A price is at most about 8 s old.
 
